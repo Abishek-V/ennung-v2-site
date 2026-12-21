@@ -1,0 +1,37 @@
+---
+const qs = [
+  { q: "Does it work on Intel Macs?", a: "No, it needs Apple silicon for the local models." },
+  { q: "Does it record me?", a: "The mic is live only while you hold the key. Nothing is saved unless you turn on eval recording." },
+  { q: "Which apps does it control?", a: "Finder, Notes, Calendar, Reminders, Terminal, VS Code, Mail, Chrome, Safari, Firefox, Music and more, plus any app’s menus." },
+  { q: "Other languages?", a: "English only for now." },
+  { q: "Can I add an app?", a: "Yes. Adapters are Python classes loaded through entry points." },
+];
+---
+<section class="section faq">
+  <h2>Questions</h2>
+  <div class="qs">
+    {qs.map((x) => (
+      <details>
+        <summary><span>{x.q}</span><i aria-hidden="true"></i></summary>
+        <p>{x.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .qs{margin-top:var(--s10);max-width:860px;border-top:1px solid var(--line)}
+  details{border-bottom:1px solid var(--line)}
+  summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s5) var(--s2);cursor:pointer;font:500 20px/1.35 var(--font-display);letter-spacing:-0.01em;border-radius:12px;transition:color .2s}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{color:#fff}
+  summary i{position:relative;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink-2);transition:background .25s,transform var(--spring-time) var(--spring)}
+  summary i::before,summary i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;border-radius:1px;background:var(--text-2);translate:-50% -50%}
+  summary i::after{rotate:90deg;transition:rotate var(--spring-time) var(--spring)}
+  details[open] summary i{background:var(--ember);transform:rotate(180deg)}
+  details[open] summary i::before,details[open] summary i::after{background:var(--ember-ink)}
+  details[open] summary i::after{rotate:0deg}
+  details p{margin:0;padding:0 var(--s2) var(--s6);max-width:40rem;font-size:17px;color:var(--text-2)}
+  details[open] p{animation:open var(--spring-time) var(--spring)}
+  @keyframes open{from{opacity:0;transform:translateY(-6px)}}
+</style>

@@ -1,0 +1,233 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const chapters = [
+  { t: 0, title: "Hears “make my drip”", sub: "opens MakeMyTrip" },
+  { t: 8, title: "Writes a whole email", sub: "saved as a draft" },
+  { t: 16, title: "Terminal asks first", sub: "every mode" },
+  { t: 23, title: "rm -rf needs a hold", sub: "voice can’t approve" },
+  { t: 32, title: "Wi-Fi off, still works", sub: "0 bytes sent" },
+];
+const total = 40;
+const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>`;
+---
+<section class="section video" id="video" data-video data-total={total}>
+  <h2>Watch it work</h2>
+  <p class="line">One take on a MacBook Air with Wi-Fi off. Pick a moment to jump to it.</p>
+
+  <div class="v-grid">
+    <div class="v-frame" data-scene="0">
+      <video class="v-real" muted playsinline preload="metadata" poster={`${base}/demo/ennung-demo.jpg`} hidden>
+        <source src={`${base}/demo/ennung-demo.mp4`} type="video/mp4" />
+      </video>
+
+      <div class="v-mock" aria-hidden="true">
+        <div class="v-menubar">
+          <span class="v-apple"></span><span class="mb-app">Finder</span>
+          <span class="mb-right"><span class="mb-glyph" set:html={glyph} /><span class="mb-wifi"><i></i></span><span>9:41</span></span>
+        </div>
+
+        <!-- 1: words heard, browser opens -->
+        <div class="scene" data-i="0">
+          <div class="cap">
+            <span class="cap-g" set:html={glyph} />
+            <span class="words"><span class="w on">open</span> <span class="w on">make</span> <span class="w on">my</span> <span class="w hl">drip</span></span>
+            <span class="cap-s">Heard</span>
+            <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="win browser">
+            <div class="bar"><b></b><b></b><b></b><span class="url">makemytrip.com</span></div>
+            <div class="page"><div class="hero-b"></div><div class="rows"><i></i><i></i><i></i></div></div>
+          </div>
+          <div class="toast">✓ Opened MakeMyTrip in Firefox</div>
+        </div>
+
+        <!-- 2: email draft -->
+        <div class="scene" data-i="1">
+          <div class="cap">
+            <span class="cap-g" set:html={glyph} />
+            <span class="words"><span class="w on">email</span> <span class="w on">Priya</span> <span class="w on">the</span> <span class="w on">Q3</span> <span class="w hl">summary</span> <span class="w">and</span> <span class="w">thank</span> <span class="w">her</span></span>
+            <span class="cap-s">Acting</span>
+          </div>
+          <div class="win mail">
+            <div class="bar"><b></b><b></b><b></b><span class="url">New Message</span></div>
+            <div class="mail-body">
+              <p><span>To</span> Priya Raman</p>
+              <p><span>Subject</span> Q3 summary</p>
+              <div class="typed"><i style="--w:92%"></i><i style="--w:84%"></i><i style="--w:70%"></i><i style="--w:40%"></i></div>
+            </div>
+          </div>
+          <div class="toast">✓ Saved as a draft · not sent</div>
+        </div>
+
+        <!-- 3: terminal asks -->
+        <div class="scene" data-i="2">
+          <div class="panel">
+            <p class="q"><span class="lv l3">▲</span> Run git status in Terminal?</p>
+            <div class="pv">cd ~/EnNunG-Sandbox &amp;&amp; git status</div>
+            <div class="btns"><span class="b-c">Cancel esc</span><span class="b-a">Approve ⏎</span></div>
+          </div>
+          <div class="win term"><p><em>sandbox</em> % <span class="caret"></span></p></div>
+        </div>
+
+        <!-- 4: rm -rf hold -->
+        <div class="scene" data-i="3">
+          <div class="panel">
+            <p class="q"><span class="lv l4">▲</span> Run rm -rf build in Terminal?</p>
+            <div class="pv">cd ~/EnNunG-Sandbox &amp;&amp; rm -rf build</div>
+            <div class="btns"><span class="b-c">Cancel esc</span><span class="b-a"><span class="ring"></span>Approve · hold ⏎</span></div>
+            <p class="note">Voice can’t approve level 4.</p>
+          </div>
+          <div class="win term"><p><em>sandbox</em> % <span class="caret"></span></p></div>
+        </div>
+
+        <!-- 5: wi-fi off -->
+        <div class="scene" data-i="4">
+          <div class="cap">
+            <span class="cap-g" set:html={glyph} />
+            <span class="words"><span class="w on">✓</span> <span class="w on">Note</span> <span class="w on">created</span></span>
+            <span class="cap-s">Done</span>
+          </div>
+          <div class="off">
+            <p class="off-k">Wi-Fi</p><p class="off-v">Off</p>
+            <p class="off-k">Sent</p><p class="off-v mono">0 bytes</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="v-hud">
+        <span class="v-time mono"><span data-now>0:00</span> / {Math.floor(total / 60)}:{String(total % 60).padStart(2, "0")}</span>
+        <div class="v-prog"><i data-prog></i></div>
+      </div>
+    </div>
+
+    <div class="v-list">
+      <div class="v-head mono">
+        <span>Moments</span>
+        <span class="v-ctrl">
+          <span class="v-count" aria-live="polite"><span data-cur>1</span> / {chapters.length}</span>
+          <button type="button" data-step="-1" aria-label="Previous moment">↑</button>
+          <button type="button" data-step="1" aria-label="Next moment">↓</button>
+        </span>
+      </div>
+      <ol role="listbox" aria-label="Moments in the video" tabindex="0">
+        {chapters.map((c, i) => (
+          <li role="option" id={`v-ch-${i}`} data-i={i} data-t={c.t} aria-selected={i === 0 ? "true" : "false"} class={i === 0 ? "cur" : ""}>
+            <span class="n">{i + 1}</span>
+            <span class="tx"><span class="t">{c.title}</span><span class="s">{c.sub}</span></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/video.ts";
+</script>
+
+<style>
+  .v-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--s6);margin-top:var(--s12)}
+  .v-frame{position:relative;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:var(--ink-1);border:1px solid var(--line);box-shadow:0 40px 120px -40px rgb(255 170 60 / 0.18)}
+  .v-real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+  .v-mock{position:absolute;inset:0;font-family:var(--font);background:
+    radial-gradient(120% 70% at 50% -10%, rgb(255 170 60 / 0.26), rgb(120 50 20 / 0.16) 38%, rgb(40 22 60 / 0.22) 62%, transparent 82%),
+    linear-gradient(rgb(10 10 12), rgb(6 6 8))}
+  .v-mock::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;mask:radial-gradient(80% 60% at 50% 0,#000,transparent 75%);opacity:.5}
+  .v-menubar{position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;gap:14px;padding:0 16px;font-size:12px;color:var(--text-2);background:rgb(0 0 0 / 0.35);z-index:3}
+  .v-apple{width:10px;height:12px;border-radius:50% 50% 40% 40%;background:var(--text-2)}
+  .mb-app{font-weight:600;color:var(--text)}
+  .mb-right{margin-left:auto;display:flex;gap:14px;align-items:center}
+  .mb-glyph{color:var(--ember);display:flex}
+  .mb-wifi{position:relative;width:14px;height:10px;border-radius:14px 14px 0 0;border:2px solid var(--text-2);border-bottom:0}
+  .mb-wifi i{position:absolute;left:-3px;top:4px;width:18px;height:1.5px;background:var(--text);transform:rotate(-35deg);opacity:0;transition:opacity .3s}
+  .v-frame[data-scene="4"] .mb-wifi i{opacity:1}
+  .v-frame[data-scene="4"] .mb-wifi{border-color:var(--text-3)}
+
+  .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+  .v-frame[data-scene="0"] .scene[data-i="0"],.v-frame[data-scene="1"] .scene[data-i="1"],.v-frame[data-scene="2"] .scene[data-i="2"],
+  .v-frame[data-scene="3"] .scene[data-i="3"],.v-frame[data-scene="4"] .scene[data-i="4"]{opacity:1;visibility:visible;transition:opacity .35s ease}
+
+  /* capsule out of the notch */
+  .cap{position:absolute;top:0;left:50%;translate:-50% 0;z-index:4;min-width:46%;max-width:78%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;padding:34px 22px 16px;background:#000;border-radius:0 0 var(--cap-r) var(--cap-r);box-shadow:0 18px 60px -10px rgb(255 170 60 / 0.35)}
+  .cap-g{color:var(--ember);display:flex}
+  .words{font:500 clamp(13px,1.5vw,19px)/1.35 var(--mono);color:var(--text-4);letter-spacing:-.01em}
+  .w.on{color:var(--text)}
+  .w.hl{background:var(--ember-soft);color:var(--ember-ink);border-radius:6px;padding:0 5px}
+  .cap-s{font-size:12px;color:rgb(255 255 255 / 0.6)}
+  .wave{grid-column:2;display:flex;gap:3px;align-items:center;height:16px}
+  .wave i{width:3px;border-radius:3px;background:var(--ember);height:40%}
+  .wave i:nth-child(odd){height:75%}.wave i:nth-child(3n){height:100%}.wave i:nth-child(4n){height:55%}
+  .v-frame.playing .wave i{animation:wv .9s ease-in-out infinite alternate}
+  .wave i:nth-child(2n){animation-delay:-.3s}.wave i:nth-child(3n){animation-delay:-.55s}.wave i:nth-child(4n+1){animation-delay:-.7s}
+  @keyframes wv{from{height:25%}to{height:100%}}
+
+  .panel{position:absolute;top:0;left:50%;translate:-50% 0;z-index:4;width:min(52%,460px);padding:40px 22px 18px;background:#000;border-radius:0 0 var(--cap-r) var(--cap-r);box-shadow:0 24px 80px -10px rgb(255 170 60 / 0.35)}
+  .q{margin:0 0 12px;font:600 clamp(12px,1.3vw,16px)/1.3 var(--font)}
+  .lv{font-size:.8em;margin-right:4px}.l3{color:var(--l3)}.l4{color:var(--l4)}
+  .pv{font:clamp(10px,1vw,13px)/1.4 var(--mono);color:var(--text);background:var(--ink-2);border-radius:10px;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;font-size:clamp(10px,1vw,13px)}
+  .b-c,.b-a{padding:5px 11px;border-radius:7px;background:var(--ink-3);display:inline-flex;align-items:center;gap:6px}
+  .b-a{background:var(--approve);color:#fff}
+  .ring{width:11px;height:11px;border-radius:50%;background:conic-gradient(#fff var(--p,0%),rgb(255 255 255 / .3) 0)}
+  .v-frame.playing[data-scene="3"] .ring{animation:fill 2.4s 1s linear infinite}
+  @property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+  @keyframes fill{to{--p:100%}}
+  .note{margin:10px 0 0;font:12px var(--mono);color:var(--text-3);text-align:right}
+
+  .win{position:absolute;left:8%;bottom:16%;width:48%;height:38%;border-radius:12px;background:rgb(20 20 24 / 0.92);border:1px solid var(--line-2);overflow:hidden;box-shadow:0 30px 60px -20px #000}
+  .bar{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-bottom:1px solid var(--line);font-size:11px;color:var(--text-2)}
+  .bar b{width:9px;height:9px;border-radius:50%;background:var(--ink-3)}
+  .url{margin:0 auto;padding:2px 14px;border-radius:6px;background:var(--ink-3);font-family:var(--mono)}
+  .browser{left:auto;right:7%;width:56%;height:52%;bottom:12%}
+  .page{padding:12px}
+  .hero-b{height:56px;border-radius:8px;background:linear-gradient(90deg,rgb(10 132 255 / .55),rgb(255 69 58 / .35))}
+  .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .rows i{height:44px;border-radius:6px;background:var(--ink-3)}
+  .mail{left:auto;right:9%;width:52%;height:50%}
+  .mail-body{padding:12px 14px;font-size:12px}
+  .mail-body p{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .mail-body span{color:var(--text-3);margin-right:6px}
+  .typed i{display:block;height:6px;border-radius:3px;background:var(--text-4);margin:9px 0;width:0}
+  .v-frame[data-scene="1"] .typed i{width:var(--w);transition:width 1.2s ease-out}
+  .typed i:nth-child(2){transition-delay:.4s!important}.typed i:nth-child(3){transition-delay:.8s!important}.typed i:nth-child(4){transition-delay:1.2s!important}
+  .term{padding:14px;font:13px var(--mono)}
+  .term p{margin:0}.term em{font-style:normal;color:var(--l1)}
+  .caret{display:inline-block;width:7px;height:14px;background:var(--text);vertical-align:-2px}
+  .toast{position:absolute;left:8%;bottom:30%;padding:8px 14px;border-radius:999px;background:#000;border:1px solid var(--line-2);font:12px var(--mono);color:var(--text)}
+  .off{position:absolute;left:50%;top:52%;translate:-50% -50%;display:grid;grid-template-columns:auto auto;gap:4px 28px;padding:22px 28px;border-radius:16px;background:rgb(0 0 0 / .6);border:1px solid var(--line)}
+  .off p{margin:0}.off-k{color:var(--text-3);font-size:14px}.off-v{font:600 clamp(16px,2vw,26px)/1.2 var(--font-display);color:var(--text)}
+  .off-v.mono{font-family:var(--mono);color:var(--ember)}
+
+  .v-hud{position:absolute;left:22px;right:22px;bottom:16px;z-index:5}
+  .v-time{display:block;text-align:right;font-size:12px;color:var(--text-2);margin-bottom:8px}
+  .v-prog{height:3px;border-radius:3px;background:rgb(255 255 255 / .14);overflow:hidden}
+  .v-prog i{display:block;height:100%;width:0;background:var(--text)}
+
+  .v-list{border-radius:22px;background:var(--ink-1);border:1px solid var(--line);padding:var(--s4) var(--s3);display:flex;flex-direction:column}
+  .v-head{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 14px;font-size:13px;color:var(--text-2)}
+  .v-ctrl{display:flex;align-items:center;gap:6px}
+  .v-count{padding:3px 9px;border-radius:7px;background:var(--ink-3);color:var(--text);font-weight:600}
+  .v-ctrl button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:13px var(--mono);cursor:pointer}
+  .v-ctrl button:hover{color:var(--text);background:var(--ink-3)}
+  ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;outline:none}
+  ol:focus-visible{outline:2px solid var(--ember);outline-offset:4px;border-radius:14px}
+  li{display:flex;gap:14px;padding:13px 14px;border-radius:12px;cursor:pointer;font-family:var(--mono);transition:background .2s,color .2s,transform var(--spring-time) var(--spring)}
+  li:hover{background:var(--ink-2)}
+  li .n{color:var(--text-3);font-size:14px;min-width:1ch}
+  li .tx{display:flex;flex-direction:column;gap:3px}
+  li .t{font-size:15px;color:var(--text)}
+  li .s{font-size:12px;color:var(--text-3)}
+  li.cur{background:var(--ember-soft);color:var(--ember-ink)}
+  li.cur .t{color:var(--ember-ink);font-weight:600}
+  li.cur .n,li.cur .s{color:rgb(26 18 0 / .62)}
+  li:active{transform:scale(.98)}
+
+  @media (max-width:960px){.v-grid{grid-template-columns:1fr}}
+  @media (max-width:560px){
+    .v-frame{aspect-ratio:4/5}
+    .cap,.panel{min-width:0;width:88%;max-width:none}
+    .win,.browser,.mail{left:6%;right:6%;width:auto;bottom:18%}
+    .toast{bottom:auto;top:56%}
+  }
+  @media (prefers-reduced-motion:reduce){.scene{transition:none}}
+</style>

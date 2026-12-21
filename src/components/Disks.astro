@@ -1,0 +1,237 @@
+---
+// "Load an app": every adapter is a 3.5" disk. Pull one out, open its shutter, drop it in the notch.
+type Tool = [name: string, level: 0 | 1 | 2 | 3 | 4, note?: string];
+interface Disk {
+  id: string; name: string; serial: string; glyph: string;
+  body: string; label: string; ink: string; tab?: string;
+  tools: Tool[]; try: string; done: string;
+}
+const disks: Disk[] = [
+  { id: "finder", name: "Finder", serial: "FINDER-01", glyph: "M5 4h14v16H5zM12 4v16M8.5 9v1.5M15.5 9v1.5M8.5 15q3.5 2.5 7 0",
+    body: "linear-gradient(160deg,rgb(70 130 220),rgb(150 170 195) 70%,rgb(190 196 204))", label: "rgb(236 240 246)", ink: "rgb(20 40 80)",
+    tools: [["finder.open", 0], ["finder.move", 2], ["finder.tidy", 2], ["finder.trash", 3]], try: "tidy my downloads", done: "✓ 14 files sorted · undo saved" },
+  { id: "notes", name: "Notes", serial: "NOTES-03", glyph: "M6 4h12v16H6zM9 8h6M9 11h6M9 14h4",
+    body: "linear-gradient(160deg,rgb(222 190 70),rgb(196 160 50))", label: "rgb(250 244 224)", ink: "rgb(60 45 10)",
+    tools: [["notes.open", 0], ["notes.list", 0], ["notes.new", 1], ["notes.new_folder", 1], ["notes.append", 2]], try: "new note called groceries", done: "✓ Note created" },
+  { id: "calendar", name: "Calendar", serial: "CAL-02", glyph: "M5 6h14v13H5zM5 10h14M9 4v4M15 4v4",
+    body: "linear-gradient(160deg,rgb(238 238 240),rgb(200 200 206))", label: "rgb(255 255 255)", ink: "rgb(40 40 46)", tab: "rgb(230 60 50)",
+    tools: [["calendar.add_event", 1], ["calendar.move_event", 2], ["calendar.delete_event", 3]], try: "lunch with Sharon on Friday at one", done: "✓ Event added · Fri 13:00" },
+  { id: "terminal", name: "Terminal", serial: "TERM-04", glyph: "M5 7l4 4-4 4M11 16h7",
+    body: "linear-gradient(160deg,rgb(30 30 32),rgb(14 14 16))", label: "rgb(8 20 10)", ink: "rgb(80 250 120)",
+    tools: [["terminal.open_at", 1], ["terminal.run", 3, "always asks"]], try: "open a terminal in the sandbox", done: "✓ Terminal open · ~/EnNunG-Sandbox" },
+  { id: "mail", name: "Mail", serial: "MAIL-05", glyph: "M4 7h16v11H4zM4 7l8 6 8-6",
+    body: "linear-gradient(160deg,rgb(110 190 245),rgb(60 140 220))", label: "rgb(238 246 254)", ink: "rgb(12 50 90)",
+    tools: [["mail.compose", 1], ["mail.send", 3, "always asks"]], try: "draft a mail to Sharon", done: "✓ Draft ready · nothing sent" },
+  { id: "chrome", name: "Chrome", serial: "WEB-06", glyph: "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4q-4 8 0 16M12 4q4 8 0 16",
+    body: "linear-gradient(160deg,rgb(244 244 246),rgb(170 172 178))", label: "rgb(255 255 255)", ink: "rgb(50 52 58)",
+    tools: [["browser.open_url", 1], ["browser.search", 1], ["browser.type", 2]], try: "search for train times to Erode", done: "✓ Results open in a new tab" },
+  { id: "vscode", name: "VS Code", serial: "CODE-07", glyph: "M9 7l-5 5 5 5M15 7l5 5-5 5M13 5l-2 14",
+    body: "linear-gradient(160deg,rgb(20 60 140),rgb(10 34 90))", label: "rgb(226 236 252)", ink: "rgb(10 40 100)",
+    tools: [["vscode.open", 0], ["vscode.new_file", 1], ["vscode.insert", 2]], try: "new file called notes.py", done: "✓ notes.py created · nothing overwritten" },
+  { id: "music", name: "Music", serial: "MUSIC-08", glyph: "M9 17V6l10-2v11M9 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0M19 15a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
+    body: "linear-gradient(160deg,rgb(250 80 110),rgb(200 40 70))", label: "rgb(255 238 242)", ink: "rgb(100 10 30)",
+    tools: [["media.play_named", 1], ["media.volume_step", 1]], try: "play some Ilaiyaraaja", done: "✓ Playing · queued in EnNunG" },
+];
+const levelName = ["Look", "Create", "Edit", "Outward", "Critical"];
+const sym = [
+  '<path d="M2 8s2.5-4.5 6-4.5S14 8 14 8s-2.5 4.5-6 4.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.8"/>',
+  '<path d="M8 3v10M3 8h10"/>',
+  '<path d="M3 13l1-3.5 6.5-6.5 2.5 2.5L6.5 12z"/>',
+  '<path d="M2 7.5L14 2.5 10 14 7.5 9z"/>',
+  '<path d="M8 2.5L14 13H2zM8 6.5v3M8 11.5v.1"/>',
+];
+const icon = (l: number) => `<svg class="lv" data-l="${l}" style="color:var(--l${l})" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sym[l]}</svg>`;
+const range = (t: Tool[]) => { const ls = t.map((x) => x[1]); const lo = Math.min(...ls), hi = Math.max(...ls); return lo === hi ? `level ${lo}` : `levels ${lo}–${hi}`; };
+const bars = (seed: string) => Array.from(seed + seed, (c, i) => ((c.charCodeAt(0) + i * 7) % 3) + 1);
+const mark = '<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>';
+const data = disks.map(({ id, name, try: t, done }) => ({ id, name, try: t, done }));
+---
+<section class="section disks" id="apps" aria-labelledby="apps-h">
+  <h2 id="apps-h">Load an app</h2>
+  <p class="line">EnNunG controls each app through an adapter. Pull one out to see what it can do, or drop it in the notch to try it.</p>
+
+  <div class="dk-rig" data-disks>
+    <div class="dk-slot" data-slot>
+      <div class="dk-notch"></div>
+      <div class="dk-cap" data-cap>
+        <span class="dk-cap-mark" set:html={mark} />
+        <p class="dk-cap-words" data-words aria-live="polite"><span class="dim">Drop a disk here</span></p>
+        <span class="dk-cap-led" data-led></span>
+      </div>
+    </div>
+
+    <div class="dk-body">
+      <ul class="dk-stack" data-stack role="list" aria-label="App adapters">
+        {disks.map((d, i) => (
+          <li class="disk" data-id={d.id} style={`--i:${i + 1};--n:${disks.length + 1};--body:${d.body};--label:${d.label};--ink:${d.ink};${d.tab ? `--tab:${d.tab}` : ""}`}>
+            <button class="disk-hit" type="button" aria-label={`${d.name} disk, ${d.tools.length} tools`} aria-expanded="false"></button>
+            <div class="disk-face" aria-hidden="true">
+              <div class="shutter-track"><div class="shutter" data-shutter><span class="shutter-win"></span></div></div>
+              <span class="hd">HD</span>
+              <span class="led"></span>
+              <span class="wp" data-wp title="Write-protect: Present mode"></span>
+              <div class="label">
+                {d.tab && <span class="label-tab"></span>}
+                <div class="label-top">
+                  <svg class="glyph" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={d.glyph} /></svg>
+                  <strong>{d.name}</strong>
+                  <span class="spec">3.5″ 2HD</span>
+                </div>
+                <span class="mono">EN-0.1.0 · {d.serial}</span>
+                <span class="mono rw">LOCAL · 0 KB SENT</span>
+                <span class="mono ro">READ ONLY · looks only</span>
+                <div class="label-foot">
+                  <span class="barcode">{bars(d.serial).map((w) => <i style={`width:${w}px`} />)}</span>
+                  <span class="mono small">{d.tools.length} tools · {range(d.tools)}</span>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+        <li class="disk blank" data-id="blank" style={`--i:0;--n:${disks.length + 1};--body:linear-gradient(160deg,rgb(52 52 56),rgb(30 30 34));--label:rgb(250 248 240);--ink:rgb(40 40 44)`}>
+          <a class="disk-hit" href="https://github.com/Abishek-V/ennung-dev#readme" aria-label="Your app here: write an adapter"></a>
+          <div class="disk-face" aria-hidden="true">
+            <div class="shutter-track"><div class="shutter"><span class="shutter-win"></span></div></div>
+            <span class="hd">HD</span>
+            <div class="label dashed">
+              <span class="hand">Your app here</span>
+              <span class="mono small">one class · one entry point →</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <aside class="dk-panel" data-panel aria-live="polite">
+        <p class="dk-hint" data-hint>Pick a disk. Its tools and their levels show here.</p>
+        {disks.map((d) => (
+          <div class="dk-detail" data-detail={d.id} hidden>
+            <h3>{d.name}</h3>
+            <p class="dk-sub">{d.tools.length} tools · {range(d.tools)}</p>
+            <div class="dk-actions">
+              <button type="button" class="btn" data-open>Open shutter</button>
+              <button type="button" class="btn ember" data-load>Load in the notch</button>
+              <button type="button" class="btn" data-present aria-pressed="false">Write-protect</button>
+            </div>
+            <ul class="dk-tools" data-tools hidden>
+              {d.tools.map(([n, l, note]) => (
+                <li><span set:html={icon(l)} /><code>{n}</code><span class="lvname" style={`color:var(--l${l})`}>{levelName[l]} · {l}</span>{note && <em>{note}</em>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </aside>
+    </div>
+  </div>
+  <script type="application/json" data-disk-data set:html={JSON.stringify(data)} />
+</section>
+
+<style>
+  .dk-rig{margin-top:var(--s12);position:relative;background:var(--ink);border:1px solid var(--line);border-radius:28px;padding:0 var(--s8) var(--s12);overflow:hidden}
+  .dk-rig::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 0%,rgb(255 170 60 / .16),rgb(40 22 60 / .1) 60%,transparent);pointer-events:none}
+  .dk-slot{position:relative;display:flex;flex-direction:column;align-items:center;height:120px}
+  .dk-notch{width:var(--notch-w);height:var(--notch-h);background:var(--ink);border-radius:0 0 12px 12px;z-index:2}
+  .dk-cap{position:relative;margin-top:-1px;display:flex;align-items:center;gap:var(--s3);min-width:calc(var(--notch-w) + 80px);max-width:680px;height:40px;padding:0 var(--s4);background:var(--ink);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest);transition:height var(--spring-time) var(--spring),border-radius var(--spring-time) var(--spring),min-width var(--spring-time) var(--spring),box-shadow .3s}
+  .dk-rig.over .dk-cap{box-shadow:0 0 0 2px var(--ember),0 10px 40px rgb(255 170 60 / .35)}
+  .dk-rig.loaded .dk-cap{height:64px;min-width:620px;border-radius:0 0 var(--cap-r) var(--cap-r)}
+  .dk-cap-mark{color:var(--ember);display:flex}
+  .dk-cap-words{margin:0;flex:1;font:500 13px/1.3 var(--mono);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-rig.loaded .dk-cap-words{font-size:15px}
+  .dk-cap-words :global(.dim){color:var(--text-3)}
+  .dk-cap-words :global(.cur){background:var(--ember-soft);color:var(--ember-ink);border-radius:6px;padding:1px 5px}
+  .dk-cap-words :global(.todo){color:rgb(255 255 255 / .28)}
+  .dk-cap-words :global(.ok){color:var(--l1)}
+  .dk-cap-led{width:6px;height:6px;border-radius:50%;background:var(--text-4)}
+  .dk-cap-led.on{background:var(--ember);box-shadow:0 0 8px var(--ember);animation:blink .5s steps(2) 3}
+  @keyframes blink{50%{opacity:.2}}
+
+  .dk-body{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:var(--s8);align-items:center;min-height:440px}
+  .dk-stack{position:relative;list-style:none;margin:0;padding:0;height:400px;perspective:1400px;perspective-origin:50% 10%}
+  .disk{--w:210px;--a:calc(var(--i) - (var(--n) - 1) / 2);position:absolute;left:calc(50% - var(--w) / 2);top:50px;width:var(--w);aspect-ratio:90/94;transform-style:preserve-3d;
+    transform-origin:50% 140%;transform:translateX(calc(var(--a) * 26px)) rotateX(22deg) rotateZ(calc(var(--a) * 5deg)) translateZ(calc(var(--i) * 4px));
+    transition:transform var(--spring-time) var(--spring),filter .3s,opacity .3s;z-index:var(--i);touch-action:none}
+  .dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk{transform:translateX(calc(var(--a) * 40px)) translateY(10px) rotateX(26deg) rotateZ(calc(var(--a) * 9deg)) translateZ(calc(var(--i) * 4px))}
+  .dk-rig.has-sel .disk:not(.sel){filter:brightness(.5)}
+  .dk-stack .disk.sel{z-index:40;transform-origin:50% 50%;transform:translate(var(--dx,0px),calc(-30px + var(--dy,0px))) scale(1.15);filter:none}
+  .dk-stack .disk.sel.drag{transition:none}
+  .dk-stack .disk.inserted{transform:translateY(-300px) translateZ(160px) scale(.35);opacity:0;transition:transform .5s cubic-bezier(.5,0,.8,.4),opacity .25s .3s}
+  .disk-hit{position:absolute;inset:0;z-index:1;border:0;background:none;border-radius:6px;cursor:grab;display:block;padding:0}
+  .disk-hit:focus-visible{outline:2px solid var(--ember);outline-offset:4px}
+  .disk-face{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:5px;background:var(--body);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 -2px 0 rgb(0 0 0 / .25);clip-path:polygon(0 0,94% 0,100% 5%,100% 100%,0 100%)}
+  .disk::before{content:"";position:absolute;inset:4% 2% -4%;border-radius:8px;background:rgb(0 0 0 / .6);filter:blur(14px);transform:translateZ(-2px)}
+  .disk-face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgb(255 255 255 / .025) 0 1px,transparent 1px 3px);pointer-events:none}
+  .shutter-track{position:absolute;left:22%;top:0;width:56%;height:36%}
+  .shutter{position:absolute;top:0;bottom:0;width:72%;left:14%;border-radius:0 0 3px 3px;z-index:6;cursor:ew-resize;pointer-events:auto;
+    background:repeating-linear-gradient(90deg,rgb(0 0 0 / .04) 0 1px,transparent 1px 2px),linear-gradient(180deg,rgb(250 250 252),rgb(186 188 194) 40%,rgb(228 230 234) 62%,rgb(156 158 164));
+    box-shadow:inset 0 -1px 0 rgb(0 0 0 / .35),0 1px 2px rgb(0 0 0 / .4);transition:transform var(--spring-time) var(--spring)}
+  .shutter-win{position:absolute;left:58%;top:16%;width:22%;height:62%;background:rgb(20 20 22);border-radius:2px;box-shadow:inset 0 1px 2px rgb(0 0 0 / .8)}
+  .disk.open .shutter{transform:translateX(-42%)}
+  .disk.open .shutter-track::before{content:"";position:absolute;left:42%;top:16%;width:22%;height:62%;background:radial-gradient(circle,rgb(90 70 46),rgb(30 24 20));border-radius:2px}
+  .hd{position:absolute;right:6%;top:8%;font:700 10px/1 var(--font);color:rgb(255 255 255 / .75);letter-spacing:.04em;mix-blend-mode:difference}
+  .led{position:absolute;right:7.5%;top:20%;width:5px;height:5px;border-radius:50%;background:var(--ember);box-shadow:0 0 6px var(--ember)}
+  .wp{position:absolute;left:3%;top:42%;width:5%;height:10%;border-radius:2px;background:rgb(0 0 0 / .55);box-shadow:inset 0 1px 1px rgb(0 0 0 / .6);z-index:6;cursor:pointer;pointer-events:auto}
+  .wp::after{content:"";position:absolute;inset:1px 1px 50% 1px;background:rgb(90 90 94);border-radius:1px;transition:inset .2s}
+  .dk-rig.present .wp::after{inset:50% 1px 1px 1px;background:var(--ember)}
+  .label{position:absolute;left:10%;right:10%;top:41%;bottom:4%;background:var(--label);color:var(--ink);border-radius:3px 3px 0 0;padding:7px 9px 6px;display:flex;flex-direction:column;gap:2px;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08)}
+  .label::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 11px,rgb(0 0 0 / .04) 11px 12px);pointer-events:none}
+  .label-tab{position:absolute;left:0;right:0;top:0;height:5px;background:var(--tab)}
+  .label-top{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .label-top strong{font:650 15px/1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
+  .glyph{flex:none;width:18px;height:18px}
+  .spec{margin-left:auto;font:600 8px/1 var(--mono);opacity:.6;white-space:nowrap}
+  .mono{font:500 8.5px/1.25 var(--mono);opacity:.75;letter-spacing:.02em;white-space:nowrap}
+  .mono.small{font-size:8px}
+  .ro{display:none}
+  .dk-rig.present .rw{display:none}
+  .dk-rig.present .ro{display:block;color:rgb(200 90 0);opacity:1;font-weight:700}
+  .label-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+  .barcode{display:flex;gap:1px;height:12px;overflow:hidden;max-width:50%}
+  .barcode i{display:block;flex:none;background:currentColor;opacity:.8}
+  [data-id="terminal"] .label{box-shadow:inset 0 0 18px rgb(80 250 120 / .12)}
+  [data-id="terminal"] .label strong,[data-id="terminal"] .mono{text-shadow:0 0 6px rgb(80 250 120 / .7)}
+  .blank .label.dashed{border:1.5px dashed rgb(0 0 0 / .35);justify-content:center;align-items:center;gap:6px;text-align:center}
+  .hand{font:italic 500 20px/1 "Bradley Hand","Marker Felt","Chalkboard SE",cursive;transform:rotate(-4deg);color:rgb(30 30 34)}
+
+  .dk-panel{position:relative;z-index:50;min-height:300px;padding:var(--s6);border-radius:20px;background:var(--ink-1);border:1px solid var(--line)}
+  .dk-hint{margin:0;color:var(--text-3);font-size:15px}
+  .dk-detail h3{margin:0;font:600 24px/1.1 var(--font-display);letter-spacing:-.02em}
+  .dk-sub{margin:var(--s1) 0 0;font:13px var(--mono);color:var(--text-2)}
+  .dk-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+  .btn{font:500 13px/1 var(--font);color:var(--text);background:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;padding:9px 14px;cursor:pointer}
+  .btn.ember{background:var(--ember);color:var(--ember-ink);border-color:transparent}
+  .btn[aria-pressed="true"]{border-color:var(--ember);color:var(--ember)}
+  .btn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+  .dk-tools{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:2px}
+  .dk-tools li{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:var(--s2);padding:8px 10px;border-radius:10px;background:var(--ink-2);animation:in .35s var(--spring) both}
+  .dk-tools li span:first-child{display:flex}
+  .dk-tools li:nth-child(2){animation-delay:.04s}.dk-tools li:nth-child(3){animation-delay:.08s}.dk-tools li:nth-child(4){animation-delay:.12s}.dk-tools li:nth-child(5){animation-delay:.16s}
+  .dk-rig.frozen .dk-tools li{animation:none}
+  .dk-rig.frozen :global(*){transition:none!important}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+  .dk-tools code{font:500 13px var(--mono);color:var(--text)}
+  .lvname{font:500 12px var(--font)}
+  .dk-tools em{grid-column:2/-1;font:normal 12px var(--font);color:var(--text-3);margin-top:-4px}
+  .dk-rig.present .dk-tools li:has(:global(.lv:not([data-l="0"]))){opacity:.35}
+
+  @media (max-width:900px){ .dk-body{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:760px){
+    .dk-rig{padding:0 0 var(--s8);border-radius:20px}
+    .dk-stack{height:auto;display:flex;gap:var(--s4);overflow-x:auto;scroll-snap-type:x mandatory;padding:var(--s4) var(--s5);perspective:none}
+    .dk-stack .disk,.dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk,.dk-stack .disk.sel{position:relative;left:auto;top:auto;flex:none;width:180px;transform:none;scroll-snap-align:center}
+    .disk.sel{outline:2px solid var(--ember);outline-offset:4px;border-radius:6px}
+    .dk-rig.loaded .dk-cap{min-width:0;width:calc(100% - 24px)}
+    .dk-panel{margin:0 var(--s4);min-height:0}
+    .dk-body{min-height:0}
+    .dk-slot{height:100px}
+    .dk-cap{min-width:0;max-width:calc(100% - 24px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .dk-stack{height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s4);perspective:none}
+    .dk-stack .disk,.dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk,.dk-stack .disk.sel,.dk-stack .disk.inserted{position:relative;left:auto;top:auto;width:auto;transform:none;filter:none;opacity:1}
+    .disk.sel{outline:2px solid var(--ember);outline-offset:4px;border-radius:6px}
+  }
+</style>
+
+<script>
+  import { initDisks } from "../scripts/disks";
+  initDisks();
+</script>

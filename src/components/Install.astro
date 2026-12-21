@@ -1,0 +1,72 @@
+---
+const cmds = [
+  { cmd: "uv tool install git+https://github.com/Abishek-V/ennung-dev", note: "install" },
+  { cmd: "ennung doctor", note: "check permissions and models" },
+  { cmd: "ennung run", note: "hold Right ⌥ and talk" },
+];
+const reqs = ["Apple silicon", "macOS 14 or later", "16 GB memory", "10 GB free"];
+---
+<section class="section install" id="install">
+  <h2>Install</h2>
+  <p class="line">Three commands. The models download once, on the first run.</p>
+
+  <div class="term">
+    <div class="t-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">Terminal</span></div>
+    <ol class="t-lines">
+      {cmds.map((c) => (
+        <li>
+          <code class="mono"><span class="p" aria-hidden="true">%</span> <span class="c">{c.cmd}</span> <span class="n"># {c.note}</span></code>
+          <button type="button" class="copy" data-copy={c.cmd} aria-label={`Copy: ${c.cmd}`}>Copy</button>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <ul class="reqs">{reqs.map((r) => <li>{r}</li>)}</ul>
+  <p class="perm">macOS asks once for Microphone, Accessibility, Input Monitoring, Automation and Calendars. Never Full Disk Access.</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".install .copy").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const text = b.dataset.copy ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // No clipboard access (e.g. plain http): select the command so ⌘C works.
+        const code = b.parentElement?.querySelector(".c");
+        if (code) getSelection()?.selectAllChildren(code);
+        return;
+      }
+      b.textContent = "Copied";
+      b.classList.add("done");
+      setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+    });
+  });
+</script>
+
+<style>
+  .term{margin-top:var(--s12);border-radius:22px;background:#000;border:1px solid var(--line-2);overflow:hidden;box-shadow:0 40px 120px -50px rgb(255 170 60 / .28)}
+  .t-bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 var(--s4);border-bottom:1px solid var(--line);background:var(--ink-1)}
+  .t-bar i{width:11px;height:11px;border-radius:50%;background:var(--ink-3)}
+  .t-bar span{margin:0 auto;font-size:12px;color:var(--text-3);transform:translateX(-24px)}
+  .t-lines{list-style:none;margin:0;padding:var(--s3) 0}
+  .t-lines li{display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--s6);transition:background .2s}
+  .t-lines li:hover{background:var(--ink-1)}
+  code{flex:1;min-width:0;font-size:15px;line-height:1.5;overflow-x:auto;white-space:nowrap}
+  .p{color:var(--l1)}
+  .c{color:var(--text)}
+  .n{color:var(--text-3)}
+  .copy{flex:none;min-width:76px;padding:6px 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--ink-2);color:var(--text-2);font:13px var(--font);cursor:pointer;transition:background .2s,color .2s,transform var(--spring-time) var(--spring)}
+  .copy:hover{color:var(--text);background:var(--ink-3)}
+  .copy:active{transform:scale(.95)}
+  .copy.done{background:var(--ember);border-color:var(--ember);color:var(--ember-ink)}
+  .reqs{list-style:none;margin:var(--s6) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+  .reqs li{padding:7px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--ink-1);font-size:14px;color:var(--text)}
+  .perm{margin:var(--s5) 0 0;max-width:44rem;font-size:15px;color:var(--text-2)}
+  @media (max-width:640px){
+    .t-lines li{flex-wrap:wrap;padding:var(--s3) var(--s4)}
+    code{font-size:13px;white-space:normal;word-break:break-all}
+    .n{display:block}
+  }
+</style>

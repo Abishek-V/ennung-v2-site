@@ -1,0 +1,55 @@
+/*
+ * EnNunG v2 tokens: "Ember". Black glass and a warm yellow, words in SF Mono.
+ * The only file with colour values. The macOS side mirrors these in macos/ennung_ui/tokens.py.
+ */
+:root {
+  color-scheme: dark;
+  /* Ink: true black for the notch, the capsule and the page. */
+  --ink: rgb(0 0 0);
+  --ink-1: rgb(10 10 12);      /* raised surface */
+  --ink-2: rgb(20 20 24);      /* cards, inputs */
+  --ink-3: rgb(34 34 38);      /* buttons */
+  --line: rgb(255 255 255 / 0.08);
+  --line-2: rgb(255 255 255 / 0.16);
+
+  /* Words */
+  --text: rgb(255 255 255 / 0.92);
+  --text-2: rgb(235 235 245 / 0.6);
+  --text-3: rgb(235 235 245 / 0.32);
+  --text-4: rgb(235 235 245 / 0.16);
+
+  /* Ember: the one brand colour, a warm yellow, plus the glow it casts. */
+  --ember: rgb(255 196 64);          /* glyph, wave, focus */
+  --ember-soft: rgb(255 222 150);    /* the word being heard (highlight fill) */
+  --ember-ink: rgb(26 18 0);         /* text on ember */
+  --glow: rgb(255 170 60);           /* screen glow, use at 0.2–0.55 alpha */
+  --glow-deep: rgb(120 50 20);       /* glow falloff */
+  --dusk: rgb(40 22 60);             /* the faint violet under the glow */
+
+  /* Levels (system colours, dark appearance). Level colours mean risk, never decoration. */
+  --l0: rgb(235 235 245 / 0.6);
+  --l1: rgb(48 209 88);
+  --l2: rgb(255 214 10);
+  --l3: rgb(255 159 10);
+  --l4: rgb(255 69 58);
+  --approve: rgb(10 132 255);        /* the approve button stays system blue, like the app */
+
+  /* Type: system only. Words heard and spec text are mono; prose is SF Pro. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  /* 4 pt grid */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+
+  /* Notch and capsule geometry (MacBook Air notch ≈ 185 × 32 pt) */
+  --notch-w: 185px;
+  --notch-h: 32px;
+  --cap-r: 34px;          /* bottom radius of the open capsule */
+  --cap-r-rest: 14px;     /* bottom radius at rest */
+
+  /* Motion: CASpringAnimation stiffness 300, damping 26, sampled. */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.103, 1.085 31.2%, 1.008 38.6%, 0.983 42.8%, 0.976 46.6%, 0.995 57.5%, 1.001 66%, 1);
+  --spring-time: 0.42s;
+}
+@media (prefers-reduced-motion: reduce) { :root { --spring: ease; --spring-time: 0.15s; } }

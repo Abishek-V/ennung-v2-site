@@ -1,0 +1,45 @@
+---
+const cards = [
+  { worry: "My hands are full and I need that file now.", answer: "Hold one key and say it.",
+    strip: `<span class="ok">✓</span> Opened “Q3 invoice.pdf” in Preview` },
+  { worry: "I don’t want my voice on someone’s server.", answer: "Nothing leaves the Mac.",
+    strip: `<span class="dim">Wi-Fi off ·</span> <span class="ok">✓</span> Note created` },
+  { worry: "What if it deletes the wrong thing?", answer: "It asks first. Deletes go to Trash.",
+    strip: `<span class="ask">▶</span> Move 3 files to Trash? <span class="dim">⏎ approve · esc</span>` },
+  { worry: "I’m sharing my screen in five minutes.", answer: "Present mode blocks everything but looking.",
+    strip: `<span class="no">✕</span> Blocked in Present mode` },
+];
+---
+<section class="section moments">
+  <h2>For the moments you’d rather not click</h2>
+  <ul class="m-grid">
+    {cards.map((c) => (
+      <li class="m-card" tabindex="0">
+        <p class="m-worry">“{c.worry}”</p>
+        <p class="m-answer">{c.answer}</p>
+        <div class="m-screen">
+          <div class="m-strip mono" set:html={c.strip} />
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .m-grid{list-style:none;margin:var(--s12) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5)}
+  .m-card{position:relative;display:flex;flex-direction:column;min-height:300px;padding:var(--s8) var(--s8) 0;border-radius:28px;background:linear-gradient(180deg,var(--ink-1),rgb(6 6 8));border:1px solid var(--line);overflow:hidden;outline:none;transition:border-color .3s}
+  .m-card:hover,.m-card:focus-visible{border-color:var(--line-2)}
+  .m-card:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+  .m-worry{margin:0;font-size:20px;line-height:1.35;font-style:italic;color:var(--text-2)}
+  .m-answer{margin:var(--s4) 0 var(--s10);font:600 clamp(21px,2vw,25px)/1.25 var(--font-display);letter-spacing:-0.015em;color:var(--text)}
+  .m-screen{position:relative;margin-top:auto;height:96px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:rgb(14 14 18);display:flex;justify-content:center;overflow:hidden}
+  .m-screen::before{content:"";position:absolute;left:50%;top:-30px;width:80%;height:120px;translate:-50% 0;background:radial-gradient(50% 50% at 50% 30%,rgb(255 170 60 / .32),rgb(120 50 20 / .14) 55%,transparent 80%);opacity:.6;transition:opacity .4s,transform var(--spring-time) var(--spring)}
+  .m-strip{position:relative;align-self:flex-start;padding:12px 22px 13px;border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest);background:#000;font-size:13px;color:var(--text);white-space:nowrap;transform-origin:50% 0;transition:transform var(--spring-time) var(--spring),padding var(--spring-time) var(--spring),border-radius var(--spring-time) var(--spring),box-shadow .4s}
+  .m-card:hover .m-strip,.m-card:focus-visible .m-strip{transform:scale(1.1);padding:16px 26px 18px;border-radius:0 0 22px 22px;box-shadow:0 14px 40px -8px rgb(255 170 60 / .45)}
+  .m-card:hover .m-screen::before,.m-card:focus-visible .m-screen::before{opacity:1;transform:scale(1.15)}
+  .m-strip :global(.ok){color:var(--l1)}
+  .m-strip :global(.ask){color:var(--l3)}
+  .m-strip :global(.no){color:var(--text-3)}
+  .m-strip :global(.dim){color:var(--text-3)}
+  @media (max-width:860px){.m-grid{grid-template-columns:1fr}.m-card{min-height:0;padding:var(--s6) var(--s6) 0}.m-strip{font-size:12px;padding:12px 16px;white-space:normal;text-align:center;max-width:92%}}
+</style>

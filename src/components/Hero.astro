@@ -1,0 +1,358 @@
+---
+import { markSvg } from "../lib/glyph";
+const INSTALL = "uv tool install git+https://github.com/Abishek-V/ennung-dev";
+const bars = Array.from({ length: 22 }, (_, i) => i);
+---
+<header class="hero" data-hero id="top">
+  <nav class="hero-nav" aria-label="Main">
+    <a class="hero-brand" href="#top"><Fragment set:html={markSvg(22)} /> EnNunG</a>
+    <div class="hero-links">
+      <a href="#video">How it works</a>
+      <a href="#safety">Safety</a>
+      <a href="https://github.com/Abishek-V/ennung-dev">GitHub</a>
+      <a class="hero-pill" href="#install">Install</a>
+    </div>
+  </nav>
+
+  <div class="hero-scene">
+    <div class="hero-screen">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-menubar" aria-hidden="true">
+        <span><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span></span>
+      </div>
+
+      <div
+        class="cap"
+        data-cap
+        data-state="rest"
+        role="button"
+        tabindex="0"
+        aria-label="Hold to talk. Or hold the Right Option key."
+      >
+        <span class="cap-wing cap-left"><Fragment set:html={markSvg(22, "cap-glyph")} /></span>
+        <span class="cap-wing cap-right" data-word>Hold ⌥</span>
+        <div class="cap-body">
+          <div class="cap-inner">
+            <p class="cap-said mono" data-said></p>
+            <div class="cap-wave" aria-hidden="true">
+              {bars.map((i) => <i style={`--i:${i}`}></i>)}
+            </div>
+            <div class="cap-result" data-result>
+              <ul class="cap-plan mono" data-plan></ul>
+              <p class="cap-line" data-line></p>
+              <p class="cap-hint mono" data-hint></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <h1>Talk to your Mac.</h1>
+    <p class="hero-sub">
+      Hold Right ⌥ and say what you want done.
+      <span class="hero-sub-2">It runs on your Mac, and asks before anything risky.</span>
+    </p>
+    <div class="hero-ctas">
+      <button class="hb hb-primary" type="button" data-copy={INSTALL} title={INSTALL}>
+        <span data-copy-label>Install with uv</span>
+      </button>
+      <a class="hb hb-ghost" href="#video"><span class="hb-play" aria-hidden="true"></span>Watch the 40 s demo</a>
+    </div>
+    <p class="hero-small">Free and open source · Apple silicon · macOS 14 or later</p>
+  </div>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</header>
+
+<script>
+  import { initHero } from "../scripts/hero";
+  initHero();
+</script>
+
+<style is:global>
+  .hero {
+    position: relative;
+    min-height: clamp(760px, 100svh, 1000px);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--ink);
+  }
+
+  /* Nav */
+  .hero-nav {
+    position: absolute; z-index: 5; inset: 0 0 auto 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: var(--s4) var(--s12);
+  }
+  .hero-brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 600; font-size: 15px; text-decoration: none; color: var(--text);
+  }
+  .hero-links { display: flex; align-items: center; gap: 28px; font-size: 14px; }
+  .hero-links a { text-decoration: none; color: var(--text-2); transition: color .2s; }
+  .hero-links a:hover { color: var(--text); }
+  .hero-links .hero-pill {
+    margin-left: var(--s1); padding: 7px 14px; border-radius: 999px;
+    background: var(--text); color: var(--ink); font-weight: 600;
+  }
+  .hero-links .hero-pill:hover { color: var(--ink); background: var(--ember-soft); }
+
+  /* The close-up of the screen's top edge */
+  .hero-scene {
+    position: relative; min-height: 470px; perspective: 1500px;
+    -webkit-mask-image: linear-gradient(#000 58%, transparent 100%);
+    mask-image: linear-gradient(#000 58%, transparent 100%);
+  }
+  .hero-screen {
+    position: absolute; left: 50%; top: 44px;
+    width: 1900px; height: 600px; margin-left: -950px;
+    transform: rotateX(16deg) rotateZ(-4deg);
+    transform-origin: 50% 0;
+    border-radius: 26px 26px 0 0;
+    background:
+      radial-gradient(80% 75% at 50% 0%, color-mix(in srgb, var(--dusk) 85%, transparent), transparent 80%),
+      var(--ink-1);
+    box-shadow: 0 0 0 14px var(--ink-1), 0 0 0 15px var(--ink-3), 0 0 0 16px var(--line-2);
+  }
+  .hero-glow {
+    position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(38% 55% at 50% 6%,
+      color-mix(in srgb, var(--glow) 55%, transparent),
+      color-mix(in srgb, var(--glow-deep) 40%, transparent) 45%,
+      transparent 76%);
+    opacity: .78;
+    transition: opacity .6s ease, transform .9s var(--spring);
+    transform-origin: 50% 0;
+  }
+  .hero[data-live-state="listening"] .hero-glow { opacity: 1; transform: scale(1.08); }
+  .hero[data-live-state="rest"] .hero-glow { opacity: .66; }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: .6;
+    -webkit-mask-image: radial-gradient(58% 70% at 50% 18%, #000, transparent);
+    mask-image: radial-gradient(58% 70% at 50% 18%, #000, transparent);
+  }
+  .hero-menubar {
+    position: absolute; inset: 0 0 auto 0; height: 34px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 330px; font-size: 14px; color: var(--text-3);
+  }
+  .hero-menubar > span { display: flex; gap: 22px; }
+  .hero-menubar b { color: var(--text-2); font-weight: 600; }
+
+  /* The capsule, grown out of the notch */
+  .cap {
+    --w: 300px;
+    position: absolute; top: 0; left: 50%;
+    width: var(--w); margin-left: calc(var(--w) / -2);
+    min-height: var(--notch-h);
+    background: var(--ink);
+    border-radius: 0 0 var(--cap-r-rest) var(--cap-r-rest);
+    color: var(--text);
+    cursor: pointer;
+    user-select: none; -webkit-user-select: none; touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--glow) 12%, transparent);
+    transition:
+      width var(--spring-time) var(--spring),
+      margin-left var(--spring-time) var(--spring),
+      border-radius var(--spring-time) var(--spring),
+      box-shadow .5s ease;
+  }
+  .cap:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+  .cap:not([data-state="rest"]) {
+    --w: 640px;
+    border-radius: 0 0 var(--cap-r) var(--cap-r);
+    box-shadow: 0 30px 80px color-mix(in srgb, var(--glow) 20%, transparent);
+  }
+  .cap[data-state="rest"]:hover { --w: 316px; }
+  .cap-wing {
+    position: absolute; top: 0; height: var(--notch-h);
+    display: flex; align-items: center;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    transition: top var(--spring-time) var(--spring), left var(--spring-time) var(--spring), right var(--spring-time) var(--spring);
+  }
+  .cap-left { left: 18px; color: var(--ember); }
+  .cap-right { right: 18px; color: var(--text-2); }
+  .cap[data-state="rest"] .cap-right { color: var(--text-3); font-weight: 500; }
+  .cap[data-state="rest"]:hover .cap-right { color: var(--text-2); }
+  .cap:not([data-state="rest"]) .cap-left { left: 26px; top: 6px; }
+  .cap:not([data-state="rest"]) .cap-right { right: 26px; top: 6px; }
+  .cap-glyph { display: block; }
+  .cap[data-state="listening"] .cap-glyph { animation: cap-breathe 1.6s ease-in-out infinite; }
+  @keyframes cap-breathe { 50% { opacity: .55; } }
+
+  .cap-body {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows var(--spring-time) var(--spring);
+  }
+  .cap:not([data-state="rest"]) .cap-body { grid-template-rows: 1fr; }
+  .cap-inner { overflow: hidden; min-height: 0; }
+  .cap:not([data-state="rest"]) .cap-inner { padding: 54px 40px 26px; }
+  .cap-inner > * { opacity: 0; transition: opacity .25s ease; }
+  .cap:not([data-state="rest"]) .cap-inner > * { opacity: 1; transition-delay: .08s; }
+
+  /* Words UI */
+  .cap-said {
+    margin: 0; min-height: 2.7em;
+    font-size: 30px; line-height: 1.35; letter-spacing: -0.01em;
+    text-align: center; text-wrap: balance;
+  }
+  .cap-said .w { color: var(--text-4); transition: color .18s ease; }
+  .cap-said .w.h { color: var(--text); }
+  .cap-said .w.now {
+    color: var(--ember-ink); background: var(--ember-soft);
+    border-radius: 7px; padding: 0 .18em; margin: 0 -.18em;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .cap-said .miss.struck .w {
+    color: var(--text-3); text-decoration: line-through;
+    text-decoration-color: var(--l4); text-decoration-thickness: 2px;
+  }
+  .cap-said .fix {
+    color: var(--ember); display: inline-block;
+    animation: cap-fix .5s var(--spring) both;
+  }
+  @keyframes cap-fix { from { opacity: 0; transform: translateY(6px); } }
+
+  .cap-wave {
+    display: flex; gap: 4px; justify-content: center; align-items: center;
+    height: 24px; margin-top: 16px;
+  }
+  .cap-wave i {
+    width: 4px; height: 22px; border-radius: 2px; background: var(--ember);
+    transform: scaleY(.18); transform-origin: 50% 50%;
+    transition: transform .25s ease;
+  }
+  .cap[data-state="listening"] .cap-wave i {
+    animation: cap-bar calc(.55s + mod(var(--i) * 97ms, .5s)) ease-in-out calc(var(--i) * -83ms) infinite alternate;
+  }
+  @keyframes cap-bar { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+  .cap[data-state="understanding"] .cap-wave i {
+    animation: cap-think 1s ease-in-out calc(var(--i) * 45ms) infinite;
+  }
+  @keyframes cap-think { 0%, 100% { transform: scaleY(.18); } 30% { transform: scaleY(.55); } }
+  .cap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .cap-wave { display: none; }
+
+  .cap-result { display: none; margin-top: 18px; text-align: left; }
+  .cap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .cap-result {
+    display: block; animation: cap-in .35s ease both;
+  }
+  @keyframes cap-in { from { opacity: 0; transform: translateY(4px); } }
+  .cap-plan {
+    list-style: none; margin: 0; padding: 12px 14px;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px;
+    font-size: 14px; line-height: 1.7; color: var(--text-2);
+  }
+  .cap-plan li { display: flex; align-items: center; gap: 10px; }
+  .cap-plan .lv { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+  .cap-plan .tool { color: var(--text); }
+  .cap-plan .sep { color: var(--text-4); }
+  .cap-plan .dec { margin-left: auto; color: var(--text-3); }
+  .cap-plan .dec.asks { color: var(--l3); }
+  .cap-plan .dec.hold { color: var(--l4); }
+  .cap-line {
+    margin: 14px 2px 0; font-size: 17px; line-height: 1.4; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cap-line:empty { display: none; }
+  .cap-line .ok { color: var(--l1); }
+  .cap-line .no { color: var(--text-3); }
+  .cap-hint {
+    margin: 10px 2px 0; font-size: 13px; color: var(--text-3);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cap-hint:empty { display: none; }
+  .cap-hint kbd {
+    font: inherit; color: var(--text); padding: 2px 7px; border-radius: 6px;
+    background: var(--ink-3); border: 1px solid var(--line-2);
+  }
+  .cap-hint kbd.approve { color: var(--text); background: var(--approve); border-color: transparent; }
+  .cap-ring { width: 22px; height: 22px; transform: rotate(-90deg); flex: none; }
+  .cap-ring circle { fill: none; stroke-width: 3; }
+  .cap-ring .bg { stroke: var(--line-2); }
+  .cap-ring .fg {
+    stroke: var(--l4); stroke-linecap: round;
+    stroke-dasharray: 56.55; stroke-dashoffset: 56.55;
+    transition: stroke-dashoffset .2s ease;
+  }
+  .cap.holding .cap-ring .fg { stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+  .cap[data-frozen-ring] .cap-ring .fg { stroke-dashoffset: 22; }
+
+  /* Copy */
+  .hero-copy {
+    position: relative; z-index: 2; text-align: center;
+    padding: 0 var(--s5) 88px;
+  }
+  .hero-copy h1 {
+    margin: 0; font: 600 88px/1 var(--font-display); letter-spacing: -0.045em;
+    color: var(--text);
+  }
+  .hero-sub {
+    margin: 22px auto 0; max-width: 40rem; font-size: 21px; line-height: 1.45;
+    color: var(--text-2);
+  }
+  .hero-sub-2 { display: block; }
+  .hero-ctas { margin-top: 30px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hb {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 44px; padding: 0 20px; border-radius: 999px;
+    font: 600 16px/1 var(--font); text-decoration: none; cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s var(--spring);
+  }
+  .hb:active { transform: scale(.97); }
+  .hb-primary { border: 0; background: var(--text); color: var(--ink); min-width: 150px; justify-content: center; }
+  .hb-primary:hover { background: var(--ember-soft); }
+  .hb-primary.copied { background: var(--ember); color: var(--ember-ink); }
+  .hb-ghost { border: 1px solid var(--line-2); background: var(--ink); color: var(--text); }
+  .hb-ghost:hover { border-color: var(--text-3); }
+  .hb-play {
+    width: 0; height: 0; border-style: solid; border-width: 5.5px 0 5.5px 9px;
+    border-color: transparent transparent transparent currentColor;
+  }
+  .hero-small { margin: 18px 0 0; font-size: 13px; color: var(--text-3); }
+
+  /* Narrow screens */
+  @media (max-width: 760px) {
+    .hero { min-height: clamp(700px, 100svh, 900px); }
+    .hero-nav { padding: var(--s3) var(--s5); }
+    .hero-links a:not(.hero-pill) { display: none; }
+    .hero-scene {
+      min-height: 420px;
+      -webkit-mask-image: linear-gradient(#000 78%, transparent 100%);
+      mask-image: linear-gradient(#000 78%, transparent 100%);
+    }
+    .hero-screen { top: 64px; transform: rotateX(12deg) rotateZ(-3deg); }
+    .hero-menubar { display: none; }
+    .cap, .cap[data-state="rest"]:hover { --w: 228px; }
+    .cap:not([data-state="rest"]) { --w: min(360px, calc(100vw - 24px)); border-radius: 0 0 26px 26px; }
+    .cap:not([data-state="rest"]) .cap-inner { padding: 44px 20px 20px; }
+    .cap:not([data-state="rest"]) .cap-left { left: 18px; top: 4px; }
+    .cap:not([data-state="rest"]) .cap-right { right: 18px; top: 4px; }
+    .cap-said { font-size: 18px; }
+    .cap-wave { height: 18px; margin-top: 12px; }
+    .cap-wave i { height: 16px; width: 3px; }
+    .cap-plan { font-size: 12px; padding: 10px 12px; }
+    .cap-line { font-size: 15px; }
+    .hero-copy { padding-bottom: 56px; }
+    .hero-copy h1 { font-size: 48px; letter-spacing: -0.04em; }
+    .hero-sub { font-size: 18px; }
+    .hero-sub-2 { display: inline; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cap[data-state="listening"] .cap-wave i,
+    .cap[data-state="understanding"] .cap-wave i { animation: none; transform: scaleY(.5); }
+    .cap[data-state="listening"] .cap-glyph { animation: none; }
+    .cap-said .fix, .cap-result { animation: none !important; }
+  }
+</style>
