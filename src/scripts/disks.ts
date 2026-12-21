@@ -52,8 +52,6 @@ export function initDisks(): void {
     if (!d || !el) return;
     timers.forEach(clearTimeout);
     timers = [];
-    el.style.removeProperty("--dx");
-    el.style.removeProperty("--dy");
     el.classList.add("inserted");
     rig!.classList.remove("over");
     rig!.classList.add("loaded");
@@ -72,7 +70,11 @@ export function initDisks(): void {
       ? `<span class="dim">✕ Blocked in Present mode · looks only</span>`
       : d.ask ? `<span class="ask"><b>▶</b> ${esc(d.done.replace(/^▶\s*/, ""))}</span>`
       : `<span class="ok">${esc(d.done)}</span>`), 700 + ws.length * 260);
-    t(() => { el.classList.remove("inserted"); select(null); }, 900);
+    t(() => {
+      el.classList.remove("inserted");
+      el.style.removeProperty("--dx"); el.style.removeProperty("--dy");
+      select(null);
+    }, 900);
   }
 
   // Click / Enter on a disk pulls it out; again puts it back.
@@ -84,30 +86,71 @@ export function initDisks(): void {
       select(sel === el ? null : id);
     });
 
-    // Drag a pulled disk up into the slot.
-    let sx = 0, sy = 0, dragging = false;
+    // Drag any disk: it lifts out of the stack, follows the pointer 1:1, and loads if dropped on the notch.
+    let px0 = 0, py0 = 0, down = false, moved = false, lastX = 0;
+    let cx = 0, cy = 0; // layout centre of the disk (no transform), in viewport px
+    const near = (x: number, y: number) => {
+      const r = slot.getBoundingClientRect();
+      return x > r.left - 120 && x < r.right + 120 && y < r.bottom + 90;
+    };
     hit.addEventListener("pointerdown", (e) => {
-      if (sel !== el) return;
-      sx = e.clientX; sy = e.clientY; dragging = true;
-      hit.setPointerCapture(e.pointerId);
-      el.classList.add("drag");
+      if (e.button !== 0) return;
+      down = true; moved = false;
+      px0 = lastX = e.clientX; py0 = e.clientY;
+      const st = el.offsetParent as HTMLElement;
+      const sr = st.getBoundingClientRect();
+      cx = sr.left + el.offsetLeft - st.scrollLeft + el.offsetWidth / 2;
+      cy = sr.top + el.offsetTop + el.offsetHeight / 2;
+      try { hit.setPointerCapture(e.pointerId); } catch { /* synthetic or lost pointer */ }
     });
     hit.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - sx, dy = Math.min(40, e.clientY - sy);
-      if (Math.abs(dx) + Math.abs(dy) > 6) el.dataset.dragged = "1";
-      el.style.setProperty("--dx", `${dx * 0.5}px`);
-      el.style.setProperty("--dy", `${dy}px`);
-      const r = slot.getBoundingClientRect();
-      rig!.classList.toggle("over", e.clientY < r.bottom + 60);
+      if (down) {
+        if (!moved && Math.hypot(e.clientX - px0, e.clientY - py0) < 6) return;
+        if (!moved) {
+          moved = true;
+          el.dataset.dragged = "1";
+          if (sel && sel !== el) select(null);
+          el.classList.add("drag");
+          rig!.classList.add("dragging");
+          say('<span class="dim">Drop it in the notch</span>');
+        }
+        const vx = e.clientX - lastX; lastX = e.clientX;
+        el.style.setProperty("--dx", `${e.clientX - cx}px`);
+        el.style.setProperty("--dy", `${e.clientY - cy}px`);
+        el.style.setProperty("--rz", `${Math.max(-12, Math.min(12, vx * 0.8))}deg`);
+        const over = near(e.clientX, e.clientY);
+        if (over !== rig!.classList.contains("over")) {
+          rig!.classList.toggle("over", over);
+          say(over ? `<span class="cur">Let go to load ${esc(byId.get(id)!.name)}</span>` : '<span class="dim">Drop it in the notch</span>');
+        }
+        return;
+      }
+      // Pulled out and not dragging: tilt toward the pointer.
+      if (sel === el && !reduce) {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 18}deg`);
+        el.style.setProperty("--rx", `${-((e.clientY - r.top) / r.height - 0.5) * 14}deg`);
+      }
+    });
+    hit.addEventListener("pointerleave", () => {
+      if (!down) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); }
     });
     const end = (e: PointerEvent) => {
-      if (!dragging) return;
-      dragging = false;
-      el.classList.remove("drag");
-      const r = slot.getBoundingClientRect();
-      if (el.dataset.dragged && e.clientY < r.bottom + 60) load(id);
-      else { el.style.removeProperty("--dx"); el.style.removeProperty("--dy"); rig!.classList.remove("over"); }
+      if (!down) return;
+      down = false;
+      if (!moved) return; // a click: handled by the click listener
+      setTimeout(() => delete el.dataset.dragged, 0);
+      rig!.classList.remove("dragging");
+      el.style.removeProperty("--rz");
+      if (near(e.clientX, e.clientY)) {
+        el.classList.remove("drag");
+        load(id);
+      } else {
+        el.classList.remove("drag");
+        el.style.removeProperty("--dx"); el.style.removeProperty("--dy");
+        rig!.classList.remove("over");
+        say('<span class="dim">Drop a disk here</span>');
+      }
     };
     hit.addEventListener("pointerup", end);
     hit.addEventListener("pointercancel", end);

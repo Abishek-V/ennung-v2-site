@@ -47,8 +47,8 @@ const mark = '<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke
 const data = disks.map(({ id, name, try: t, done, lv, ask }) => ({ id, name, try: t, done, lv, ask: !!ask }));
 ---
 <section class="section disks" id="apps" aria-labelledby="apps-h">
-  <h2 id="apps-h">Load an app</h2>
-  <p class="line">EnNunG controls each app through an adapter. Pull one out to see what it can do, or drop it in the notch to try it.</p>
+  <h2 id="apps-h">Pick an app. Drop it in the notch.</h2>
+  <p class="line">Each disk is one app EnNunG can drive, with every tool it may use and how risky each one is. Drag a disk up into the notch to hear it work.</p>
 
   <div class="dk-rig" data-disks>
     <div class="dk-slot" data-slot>
@@ -102,7 +102,7 @@ const data = disks.map(({ id, name, try: t, done, lv, ask }) => ({ id, name, try
       </ul>
 
       <aside class="dk-panel" data-panel aria-live="polite">
-        <p class="dk-hint" data-hint>Pick a disk. Its tools and their levels show here.</p>
+        <p class="dk-hint" data-hint><b>Drag any disk up into the notch</b> to load it.<br />Or click one to open its shutter and see its tools.</p>
         {disks.map((d) => (
           <div class="dk-detail" data-detail={d.id} hidden>
             <h3>{d.name}</h3>
@@ -128,10 +128,12 @@ const data = disks.map(({ id, name, try: t, done, lv, ask }) => ({ id, name, try
 <style>
   .dk-rig{margin-top:var(--s12);position:relative;background:var(--ink);border:1px solid var(--line);border-radius:28px;padding:0 var(--s8) var(--s12);overflow:hidden}
   .dk-rig::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 0%,rgb(255 170 60 / .16),rgb(40 22 60 / .1) 60%,transparent);pointer-events:none}
-  .dk-slot{position:relative;display:flex;flex-direction:column;align-items:center;height:120px}
+  .dk-slot{position:relative;z-index:70;display:flex;flex-direction:column;align-items:center;height:120px;pointer-events:none}
+  .dk-slot > *{pointer-events:auto}
   .dk-notch{width:var(--notch-w);height:var(--notch-h);background:var(--ink);border-radius:0 0 12px 12px;z-index:2}
   .dk-cap{position:relative;margin-top:-1px;display:flex;align-items:center;gap:var(--s3);min-width:calc(var(--notch-w) + 80px);max-width:680px;height:40px;padding:0 var(--s4);background:var(--ink);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest);transition:height var(--spring-time) var(--spring),border-radius var(--spring-time) var(--spring),min-width var(--spring-time) var(--spring),box-shadow .3s}
-  .dk-rig.over .dk-cap{box-shadow:0 0 0 2px var(--ember),0 10px 40px rgb(255 170 60 / .35)}
+  .dk-rig.dragging .dk-cap{box-shadow:0 0 0 1px rgb(255 196 64 / .5),0 10px 30px rgb(255 170 60 / .18)}
+  .dk-rig.over .dk-cap{min-width:calc(var(--notch-w) + 160px);height:52px;box-shadow:0 0 0 2px var(--ember),0 10px 50px rgb(255 170 60 / .5)}
   .dk-rig.loaded .dk-cap{height:64px;min-width:620px;max-width:860px;border-radius:0 0 var(--cap-r) var(--cap-r)}
   .dk-cap-mark{color:var(--ember);display:flex}
   .dk-cap-words{margin:0;flex:1;font:500 13px/1.3 var(--mono);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -149,13 +151,20 @@ const data = disks.map(({ id, name, try: t, done, lv, ask }) => ({ id, name, try
   .dk-body{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:var(--s8);align-items:center;min-height:440px}
   .dk-stack{position:relative;list-style:none;margin:0;padding:0;height:400px;perspective:1400px;perspective-origin:50% 10%}
   .disk{--w:210px;--a:calc(var(--i) - (var(--n) - 1) / 2);position:absolute;left:calc(50% - var(--w) / 2);top:50px;width:var(--w);aspect-ratio:90/94;transform-style:preserve-3d;
-    transform-origin:50% 140%;transform:translateX(calc(var(--a) * 26px)) rotateX(22deg) rotateZ(calc(var(--a) * 5deg)) translateZ(calc(var(--i) * 4px));
+    transform-origin:50% 140%;transform:translateX(calc(var(--a) * 26px)) translateY(var(--lift,0px)) rotateX(22deg) rotateZ(calc(var(--a) * 5deg)) translateZ(calc(var(--i) * 4px));
     transition:transform var(--spring-time) var(--spring),filter .3s,opacity .3s;z-index:var(--i);touch-action:none}
-  .dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk{transform:translateX(calc(var(--a) * 40px)) translateY(10px) rotateX(26deg) rotateZ(calc(var(--a) * 9deg)) translateZ(calc(var(--i) * 4px))}
+  .dk-stack .disk:not(.sel):not(.blank):hover{--lift:-22px}
+  .dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk{transform:translateX(calc(var(--a) * 40px)) translateY(calc(10px + var(--lift,0px))) rotateX(26deg) rotateZ(calc(var(--a) * 9deg)) translateZ(calc(var(--i) * 4px))}
   .dk-rig.has-sel .disk:not(.sel){filter:brightness(.5)}
-  .dk-stack .disk.sel{z-index:40;transform-origin:50% 50%;transform:translate(var(--dx,0px),calc(-30px + var(--dy,0px))) scale(1.15);filter:none}
-  .dk-stack .disk.sel.drag{transition:none}
-  .dk-stack .disk.inserted{transform:translateY(-300px) translateZ(160px) scale(.35);opacity:0;transition:transform .5s cubic-bezier(.5,0,.8,.4),opacity .25s .3s}
+  .dk-stack .disk.sel{z-index:40;transform-origin:50% 50%;transform:translateY(-30px) scale(1.15) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));filter:none;transition:transform .25s var(--spring),filter .3s}
+  .dk-stack .disk.drag,.dk-stack .disk.sel.drag{z-index:60;transform-origin:50% 50%;transform:translate(var(--dx,0px),var(--dy,0px)) rotateZ(var(--rz,0deg)) scale(1.06);transition:transform .07s linear;filter:drop-shadow(0 30px 40px rgb(0 0 0 / .7))}
+  .dk-rig.over .disk.drag{transform:translate(var(--dx,0px),var(--dy,0px)) rotateZ(0deg) scale(.78)}
+  .dk-rig.dragging .disk:not(.drag){filter:brightness(.45)}
+  .dk-rig.dragging .disk-hit{cursor:grabbing}
+  .dk-stack .disk.inserted{z-index:60;transform-origin:50% 50%;transform:translate(var(--dx,0px),calc(var(--dy,0px) - 150px)) scale(.25);opacity:0;transition:transform .45s cubic-bezier(.5,0,.8,.4),opacity .25s .25s}
+  .dk-slot::after{content:"";position:absolute;left:50%;top:78px;width:2px;height:34px;translate:-50% 0;background:linear-gradient(to top,var(--ember),transparent);opacity:0;transition:opacity .3s}
+  .dk-rig.dragging .dk-slot::after{opacity:.8;animation:nudge 1s ease-in-out infinite}
+  @keyframes nudge{50%{translate:-50% -8px}}
   .disk-hit{position:absolute;inset:0;z-index:1;border:0;background:none;border-radius:6px;cursor:grab;display:block;padding:0}
   .disk-hit:focus-visible{outline:2px solid var(--ember);outline-offset:4px}
   .disk-face{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:5px;background:var(--body);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 -2px 0 rgb(0 0 0 / .25);clip-path:polygon(0 0,94% 0,100% 5%,100% 100%,0 100%)}
@@ -194,7 +203,7 @@ const data = disks.map(({ id, name, try: t, done, lv, ask }) => ({ id, name, try
   .hand{font:italic 500 20px/1 "Bradley Hand","Marker Felt","Chalkboard SE",cursive;transform:rotate(-4deg);color:rgb(30 30 34)}
 
   .dk-panel{position:relative;z-index:50;min-height:300px;padding:var(--s6);border-radius:20px;background:var(--ink-1);border:1px solid var(--line)}
-  .dk-hint{margin:0;color:var(--text-3);font-size:15px}
+  .dk-hint{margin:0;color:var(--text-3);font-size:15px;line-height:1.6}.dk-hint b{color:var(--text);font-weight:600}
   .dk-detail h3{margin:0;font:600 24px/1.1 var(--font-display);letter-spacing:-.02em}
   .dk-sub{margin:var(--s1) 0 0;font:13px var(--mono);color:var(--text-2)}
   .dk-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
@@ -218,7 +227,8 @@ const data = disks.map(({ id, name, try: t, done, lv, ask }) => ({ id, name, try
   @media (max-width:760px){
     .dk-rig{padding:0 0 var(--s8);border-radius:20px}
     .dk-stack{height:auto;display:flex;gap:var(--s4);overflow-x:auto;scroll-snap-type:x mandatory;padding:var(--s4) var(--s5);perspective:none}
-    .dk-stack .disk,.dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk,.dk-stack .disk.sel{position:relative;left:auto;top:auto;flex:none;width:180px;transform:none;scroll-snap-align:center}
+    .dk-stack .disk,.dk-stack:hover .disk,.dk-stack:focus-within .disk,.dk-rig.has-sel .disk,.dk-stack .disk.sel{position:relative;left:auto;top:auto;flex:none;width:180px;transform:none;scroll-snap-align:center;touch-action:pan-x}
+    .dk-rig.dragging .dk-stack{overflow:visible}
     .disk.sel{outline:2px solid var(--ember);outline-offset:4px;border-radius:6px}
     .dk-rig.loaded .dk-cap{min-width:0;width:calc(100% - 24px)}
     .dk-panel{margin:0 var(--s4);min-height:0}
