@@ -1,24 +1,26 @@
 ---
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
 const rows = [
-  { k: "Where your voice goes", them: "Their servers", us: "Nowhere, it stays on your Mac" },
-  { k: "Works offline", them: "No", us: "Yes, with Wi-Fi off" },
-  { k: "Asks before acting", them: "Rarely", us: "Before anything risky, your mode decides" },
-  { k: "Price", them: "Subscription or your data", us: "Free, Apache 2.0" },
-  { k: "The code", them: "Closed", us: "Open, read every rule" },
+  { icon: "mic-wave", k: "Where your voice goes", them: "Sent to their servers", us: "Stays on your Mac" },
+  { icon: "wifi-off", k: "Without internet", them: "Stops working", us: "Works the same" },
+  { icon: "hold-ring", k: "Before it acts", them: "Depends on the assistant", us: "Waits for you on anything that sends, deletes or runs a command" },
+  { icon: "check-capsule", k: "What it costs", them: "Usually an account, often a plan", us: "Free, Apache 2.0, no account" },
+  { icon: "code", k: "The code", them: "Closed", us: "Open, and every safety rule is readable" },
 ];
-const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>`;
 ---
-<section class="section compare">
-  <h2>Compared with cloud voice assistants</h2>
-  <div class="cmp" role="table" aria-label="EnNunG compared with cloud voice assistants">
+<section class="section compare" id="compare">
+  <SectionHead icon="wifi-off">How it differs from cloud assistants</SectionHead>
+  <div class="cmp" role="table" aria-label="EnNunG compared with cloud assistants">
     <div class="row head" role="row">
       <span role="columnheader"><span class="sr-only">Question</span></span>
       <span role="columnheader" class="them">Cloud assistants</span>
-      <span role="columnheader" class="us"><span class="g" set:html={glyph} />EnNunG</span>
+      <span role="columnheader" class="us"><span class="sr-only">EnNunG</span><Logo variant="lockup" size={18} labelled={false} /></span>
     </div>
     {rows.map((r) => (
       <div class="row" role="row">
-        <span role="rowheader" class="k">{r.k}</span>
+        <span role="rowheader" class="k"><Icon name={r.icon} size={18} class="k-i" />{r.k}</span>
         <span role="cell" class="them">{r.them}</span>
         <span role="cell" class="us">{r.us}</span>
       </div>
@@ -33,9 +35,10 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .row>span{padding:var(--s5) var(--s6)}
   .row.head{border-top:0}
   .head span{font-size:15px;color:var(--text-3);padding-bottom:var(--s4)}
-  .head .us{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600}
-  .head .g{color:var(--ember);display:flex}
-  .k{font-size:16px;color:var(--text-2);padding-left:0!important}
+  .head .us{display:flex;align-items:center;color:var(--ember)}
+  .k{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--text-2);padding-left:0!important}
+  .k :global(.k-i){flex:none;color:var(--text-3)}
+  .row{align-items:center}
   .them{font-size:18px;color:var(--text-3)}
   .us{font-size:18px;color:var(--text);font-weight:500}
   .row:not(.head):hover .us{color:var(--ember-soft)}
@@ -47,6 +50,7 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
     .head{display:none}
     .them::before{content:"Cloud: ";color:var(--text-4)}
     .us::before{content:"EnNunG: ";color:var(--ember)}
+    .row:not(.head){row-gap:6px}
     .them,.us{font-size:16px}
   }
 </style>

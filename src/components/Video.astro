@@ -1,24 +1,40 @@
 ---
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
+import plans from "../data/plans.json";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const chapters = [
-  { t: 0, title: "Lays out your windows", sub: "Keynote left, Notes right" },
-  { t: 8, title: "Writes the reply", sub: "drafted, never sent" },
+  { t: 0, title: "Fixes a name it misheard", sub: "“nodes” becomes Notes" },
+  { t: 8, title: "Two jobs in one sentence", sub: "plays Ilaiyaraaja, turns it down" },
   { t: 16, title: "Tidies the Desktop", sub: "asks first, can be undone" },
-  { t: 23, title: "rm -rf needs a hold", sub: "voice can’t approve" },
-  { t: 32, title: "Wi-Fi off, still works", sub: "0 bytes sent" },
+  { t: 23, title: "Won’t take “yes” for rm -rf", sub: "needs a one-second hold" },
+  { t: 32, title: "Still works offline", sub: "“what's on my calendar tomorrow” with Wi-Fi off" },
 ];
+type P = { said: string; path: string; plan_ms: number; flag?: string | null; steps: { tool: string; level: number; levelName: string }[]; decisions: Record<string, string> };
+const plan = (said: string) => {
+  const p = (plans as P[]).find((x) => x.said === said && !x.flag);
+  if (!p) throw new Error(`No correct plan for ${said}`);
+  return p;
+};
+const ms = (p: P) => `planned in ${(p.plan_ms / 1000).toFixed(1)} s ${p.path === "fast" ? "on the fast path" : "by the local model"}`;
+const pNotes = plan("open the nodes called grocery list");
+const pMusic = plan("play some ilaiyaraaja, a little quieter");
+const pTidy = plan("tidy my desktop by file type");
+const pRm = plan("delete node_modules in the sandbox with rm -rf");
+const pCal = plan("what's on my calendar tomorrow");
+const DEC: Record<string, string> = { run: "runs", ask: "asks", hold: "hold ⏎" };
 const words = (said: string, heard: number) =>
   said.split(" ").map((w, i) => `<span class="w${i < heard ? " on" : i === heard ? " hl" : ""}">${w}</span>`).join(" ");
 const total = 40;
 const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>`;
 ---
 <section class="section video" id="video" data-video data-total={total}>
-  <h2>Watch it work</h2>
-  <p class="line">One take on a MacBook Air with Wi-Fi off. Pick a moment to jump to it.</p>
+  <SectionHead icon="play">Forty seconds, one take</SectionHead>
+  <p class="line">Recorded on a MacBook Air with the Wi-Fi switched off, so nothing you see is waiting on a server.</p>
 
   <div class="v-grid">
     <div class="v-frame" data-scene="0">
-      <video class="v-real" muted playsinline preload="metadata" poster={`${base}/demo/ennung-demo.jpg`} hidden>
+      <video class="v-real" muted playsinline preload="metadata" hidden>
         <source src={`${base}/demo/ennung-demo.mp4`} type="video/mp4" />
       </video>
 
@@ -28,77 +44,73 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
           <span class="mb-right"><span class="mb-glyph" set:html={glyph} /><span class="mb-wifi"><i></i></span><span>9:41</span></span>
         </div>
 
-        <!-- 1: window layout -->
+        <!-- 1: misheard name fixed -->
         <div class="scene" data-i="0">
           <div class="cap">
             <span class="cap-g" set:html={glyph} />
-            <span class="words" set:html={words("put the q3 deck on the left and my notes on the right", 99)} />
-            <span class="cap-s">Done</span>
-          </div>
-          <div class="win key">
-            <div class="bar"><b></b><b></b><b></b><span class="url">Q3 Review.key</span></div>
-            <div class="slide"><p class="sl-t">Q3 Review</p><div class="sl-bars"><i style="--h:40%"></i><i style="--h:58%"></i><i style="--h:72%"></i><i style="--h:94%"></i></div></div>
+            <span class="words"><span class="w on">open</span> <span class="w on">the</span> <span class="w miss">nodes</span> <span class="fix">Notes</span> <span class="w on">called</span> <span class="w on">grocery</span> <span class="w on">list</span></span>
+            <span class="cap-s">Heard</span>
+            <span class="steps mono">{pNotes.steps.map((st) => <span class={`st l${st.level}`}><i></i>{st.tool} · {st.levelName}<em>{DEC[pNotes.decisions.balanced]}</em></span>)}<span class="ms">{ms(pNotes)}</span></span>
           </div>
           <div class="win notes">
             <div class="bar"><b></b><b></b><b></b><span class="url">Notes</span></div>
-            <div class="nl"><p class="on">Q3 talking points</p><p>Grocery list</p><p>Offsite ideas</p><p>Reading</p></div>
+            <div class="nl"><p class="on">Grocery list</p><p class="sk"></p><p class="sk"></p><p class="sk"></p></div>
           </div>
-          <div class="toast">✓ Q3 Review.key on the left, Notes on the right.</div>
+          <div class="toast"><span class="ok">✓</span> Opened “Grocery list” in Notes</div>
         </div>
 
-        <!-- 2: Gmail reply draft -->
+        <!-- 2: two jobs in one sentence -->
         <div class="scene" data-i="1">
           <div class="cap">
             <span class="cap-g" set:html={glyph} />
-            <span class="words" set:html={words("reply to priya and say thursday at four works for me", 99)} />
+            <span class="words" set:html={words(pMusic.said, 99)} />
             <span class="cap-s">Acting</span>
+            <span class="steps mono">{pMusic.steps.map((st) => <span class={`st l${st.level}`}><i></i>{st.tool} · {st.levelName}<em>{DEC[pMusic.decisions.balanced]}</em></span>)}<span class="ms">{ms(pMusic)}</span></span>
           </div>
-          <div class="win mail">
-            <div class="bar"><b></b><b></b><b></b><span class="url">mail.google.com</span></div>
-            <div class="mail-body">
-              <p><span>To</span> Priya Raman</p>
-              <p><span>Subject</span> Re: Q3 review, next week?</p>
-              <div class="typed"><span>Hi Priya,</span><span>Thursday at four works for me.</span><span>See you then.</span></div>
-            </div>
+          <div class="player">
+            <div class="art"><Icon name="mic-wave" size={28} /></div>
+            <div class="pl-tx"><p class="pl-t">Ilaiyaraaja</p><p class="pl-s">Music · artist</p></div>
+            <div class="vol"><span>volume</span><div class="vol-bar"><i></i></div></div>
           </div>
-          <div class="toast">✓ Reply drafted in Gmail. Nothing was sent.</div>
+          <div class="toast"><span class="ok">✓</span> Playing Ilaiyaraaja, volume down a step</div>
         </div>
 
         <!-- 3: Desktop tidy asks -->
         <div class="scene" data-i="2">
           <div class="panel">
-            <p class="q"><span class="lv l2">▲</span> Sort 14 files into 4 folders?</p>
-            <p class="step mono"><span class="dot l2"></span>finder.tidy <span class="dim">·</span> <span class="l2">Edit</span><span class="dec">asks</span></p>
-            <div class="pv"><span>Screenshots 8 · PDFs 3 · Images 2 · Other 1</span><span class="dim">Undo file saved</span></div>
+            <p class="q">Tidy the Desktop by file type?</p>
+            {pTidy.steps.map((st) => <p class="step mono"><span class={`dot l${st.level}`}></span>{st.tool} <span class="dim">·</span> <span class={`l${st.level}`}>{st.levelName}</span><span class="dec">{DEC[pTidy.decisions.balanced]}</span></p>)}
+            <div class="pv"><span>folder  ~/Desktop</span><span class="dim">{ms(pTidy)}</span></div>
             <div class="btns"><span class="b-c">Cancel esc</span><span class="b-a">Approve ⏎</span></div>
           </div>
           <div class="desk" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i class={i < 8 ? "shot" : i < 11 ? "pdf" : i < 13 ? "img" : ""}></i>)}</div>
         </div>
 
-        <!-- 4: rm -rf hold -->
+        <!-- 4: rm -rf needs a hold -->
         <div class="scene" data-i="3">
           <div class="panel">
-            <p class="q"><span class="lv l4">▲</span> Run rm -rf node_modules in Terminal?</p>
-            <p class="step mono"><span class="dot l4"></span>terminal.run <span class="dim">·</span> <span class="l4">Critical</span><span class="dec l4">hold ⏎</span></p>
-            <div class="pv">cd ~/EnNunG-Sandbox &amp;&amp; rm -rf node_modules</div>
+            <p class="q">Run this in Terminal?</p>
+            {pRm.steps.map((st) => <p class="step mono"><span class={`dot l${st.level}`}></span>{st.tool} <span class="dim">·</span> <span class={`l${st.level}`}>{st.levelName}</span><span class="dec l4">{DEC[pRm.decisions.balanced]}</span></p>)}
+            <div class="pv"><span>rm -rf node_modules</span><span class="dim">in ~/sandbox</span></div>
             <div class="btns"><span class="b-c">Cancel esc</span><span class="b-a"><span class="ring"></span>Approve · hold ⏎</span></div>
-            <p class="note">Voice can’t approve this. Hold ⏎ for a second.</p>
+            <p class="note">Voice can't approve this. Hold ⏎ for a second.</p>
           </div>
-          <div class="win term"><p><em>EnNunG-Sandbox</em> % <span class="caret"></span></p></div>
+          <div class="win term"><p><em>sandbox</em> % <span class="caret"></span></p></div>
         </div>
 
         <!-- 5: Wi-Fi off -->
         <div class="scene" data-i="4">
           <div class="cap">
             <span class="cap-g" set:html={glyph} />
-            <span class="words" set:html={words("new note called offline test", 99)} />
+            <span class="words" set:html={words(pCal.said, 99)} />
             <span class="cap-s">Done</span>
+            <span class="steps mono">{pCal.steps.map((st) => <span class={`st l${st.level}`}><i></i>{st.tool} · {st.levelName}<em>{DEC[pCal.decisions.balanced]}</em></span>)}<span class="ms">{ms(pCal)}</span></span>
           </div>
           <div class="off">
-            <p class="off-k">Wi-Fi</p><p class="off-v"><span class="mb-wifi"><i></i></span>Off</p>
-            <p class="off-k">Sent</p><p class="off-v mono">0 bytes</p>
+            <Icon name="wifi-off" size={34} />
+            <p class="off-k">Wi-Fi</p><p class="off-v">Off</p>
           </div>
-          <div class="toast">✓ Note created</div>
+          <div class="toast"><span class="ok">✓</span> Answered with the Wi-Fi off</div>
         </div>
       </div>
 
@@ -110,14 +122,14 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
 
     <div class="v-list">
       <div class="v-head mono">
-        <span>Moments</span>
+        <span>Chapters</span>
         <span class="v-ctrl">
           <span class="v-count" aria-live="polite"><span data-cur>1</span> / {chapters.length}</span>
-          <button type="button" data-step="-1" aria-label="Previous moment">↑</button>
-          <button type="button" data-step="1" aria-label="Next moment">↓</button>
+          <button type="button" data-step="-1" aria-label="Previous chapter">↑</button>
+          <button type="button" data-step="1" aria-label="Next chapter">↓</button>
         </span>
       </div>
-      <ol role="listbox" aria-label="Moments in the video" tabindex="0">
+      <ol role="listbox" aria-label="Chapters in the video" tabindex="0">
         {chapters.map((c, i) => (
           <li role="option" id={`v-ch-${i}`} data-i={i} data-t={c.t} aria-selected={i === 0 ? "true" : "false"} class={i === 0 ? "cur" : ""}>
             <span class="n">{i + 1}</span>
@@ -162,6 +174,22 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .words :global(.w.on){color:var(--text)}
   .words :global(.w.hl){background:var(--ember-soft);color:var(--ember-ink);border-radius:6px;padding:0 5px}
   .cap-s{font-size:12px;color:rgb(255 255 255 / 0.6)}
+  .w.miss{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--l4);text-decoration-thickness:2px}
+  .fix{color:var(--ember);font-weight:600}
+  .steps{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:clamp(9px,.9vw,12px)}
+  .st{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:var(--ink-2);color:var(--text)}
+  .st i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+  .st.l0{color:var(--l0)}.st.l1{color:var(--l1)}
+  .st em{margin-left:auto;font-style:normal;color:var(--text-3)}
+  .ms{padding:2px 4px 0;color:var(--text-3)}
+  .ok{color:var(--l1)}
+  .player{position:absolute;left:50%;bottom:24%;translate:-50% 0;display:flex;align-items:center;gap:16px;width:min(62%,460px);padding:14px 16px;border-radius:16px;background:rgb(20 20 24 / .92);border:1px solid var(--line-2)}
+  .art{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;background:linear-gradient(150deg,rgb(120 50 20),rgb(40 22 60));color:var(--ember);flex:none}
+  .pl-tx p{margin:0}.pl-t{font:600 clamp(13px,1.3vw,16px)/1.2 var(--font-display)}.pl-s{font-size:12px;color:var(--text-3)}
+  .vol{margin-left:auto;display:flex;flex-direction:column;gap:6px;font:11px var(--mono);color:var(--text-3);width:30%}
+  .vol-bar{height:4px;border-radius:4px;background:var(--ink-3);overflow:hidden}
+  .vol-bar i{display:block;height:100%;width:72%;background:var(--text);transition:width .8s var(--spring) .6s}
+  .v-frame[data-scene="1"] .vol-bar i{width:62%}
   .wave{grid-column:2;display:flex;gap:3px;align-items:center;height:16px}
   .wave i{width:3px;border-radius:3px;background:var(--ember);height:40%}
   .wave i:nth-child(odd){height:75%}.wave i:nth-child(3n){height:100%}.wave i:nth-child(4n){height:55%}
@@ -187,7 +215,7 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .bar b{width:9px;height:9px;border-radius:50%;background:var(--ink-3)}
   .url{margin:0 auto;padding:2px 14px;border-radius:6px;background:var(--ink-3);font-family:var(--mono)}
   .key{left:3%;right:auto;top:30%;bottom:20%;width:46%;height:auto}
-  .notes{left:auto;right:3%;top:30%;bottom:20%;width:46%;height:auto}
+  .notes{left:50%;right:auto;translate:-50% 0;top:46%;bottom:18%;width:46%;height:auto}
   .slide{position:absolute;inset:28px 0 0;display:flex;flex-direction:column;justify-content:space-between;padding:6% 8%;background:linear-gradient(160deg,rgb(34 34 38),rgb(14 14 18))}
   .sl-t{margin:0;font:700 clamp(14px,1.8vw,24px)/1.1 var(--font-display);letter-spacing:-.02em;color:var(--text)}
   .sl-bars{display:flex;align-items:flex-end;gap:8%;height:52%}
@@ -220,7 +248,7 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .term p{margin:0}.term em{font-style:normal;color:var(--l1)}
   .caret{display:inline-block;width:7px;height:14px;background:var(--text);vertical-align:-2px}
   .toast{position:absolute;left:50%;translate:-50% 0;bottom:10%;z-index:4;white-space:nowrap;padding:8px 14px;border-radius:999px;background:#000;border:1px solid var(--line-2);font:12px var(--mono);color:var(--text)}
-  .off{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;grid-template-columns:auto auto;gap:4px 28px;padding:22px 28px;border-radius:16px;background:rgb(0 0 0 / .6);border:1px solid var(--line)}
+  .off{position:absolute;left:50%;top:58%;translate:-50% -50%;display:flex;align-items:center;gap:14px;padding:18px 26px;border-radius:16px;background:rgb(0 0 0 / .6);border:1px solid var(--line);color:var(--text-2)}
   .off p{margin:0}
   .off .mb-wifi{display:inline-block;width:20px;height:14px;margin-right:12px;vertical-align:1px}
   .off .mb-wifi i{width:26px;left:-5px;top:5px;height:2px}
@@ -261,4 +289,6 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   }
   @media (prefers-reduced-motion:reduce){.scene{transition:none}}
   .video[data-frozen] .scene,.video[data-frozen] li,.video[data-frozen] .typed span{transition:none!important}
+  .nl p.sk { height: 10px; width: 62%; margin: 12px 0; padding: 0; background: rgb(255 255 255 / .07); border-radius: 5px; }
+  .nl p.sk:nth-child(3) { width: 48%; }
 </style>

@@ -3,6 +3,7 @@ import "../styles/global.css";
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const site = Astro.site ? new URL(import.meta.env.BASE_URL, Astro.site).href : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -13,9 +14,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#000000" />
-    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}/favicon.svg?v=2`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}/favicon-32.png?v=2`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png?v=2`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EnNunG" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    {site && <meta property="og:url" content={site} />}
+    {site && <meta property="og:image" content={new URL("apple-touch-icon.png", site).href} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
   </head>
-  <body><main><slot /></main></body>
+  <body><slot /></body>
 </html>

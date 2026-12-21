@@ -1,14 +1,16 @@
 ---
+import SectionHead from "./SectionHead.astro";
 const qs = [
-  { q: "Does it work on Intel Macs?", a: "No, it needs Apple silicon for the local models." },
-  { q: "Does it record me?", a: "The mic is live only while you hold the key. Nothing is saved unless you turn on eval recording." },
-  { q: "Which apps does it control?", a: "Finder, Notes, Calendar, Reminders, Terminal, VS Code, Mail, Chrome, Safari, Firefox, Music and more, plus any app’s menus." },
-  { q: "Other languages?", a: "English only for now." },
-  { q: "Can I add an app?", a: "Yes. Adapters are Python classes loaded through entry points." },
+  { q: "Will it run on my Intel Mac?", a: "No. The speech and planning models need Apple silicon. Any M-series Mac with 16 GB of memory works." },
+  { q: "Is it always listening?", a: "No. The mic is open only while you hold Right Option. There's an optional wake phrase, and even then the audio stays in memory and is never saved." },
+  { q: "Which apps can it drive?", a: "Finder, Notes, Calendar, Reminders, Contacts, Terminal, VS Code, Mail, Gmail and Docs in the browser, Chrome, Safari, Firefox, Music and Spotify, plus the menus of any other app." },
+  { q: "What if it gets something wrong?", a: "A wrong plan shows up in the panel before it does anything, as long as it's above your mode's limit. Moves and tidies leave an undo file, and deletes go to the Trash." },
+  { q: "Can I teach it a new app?", a: "Yes. An app is one Python class listing its tools and how risky each one is. The README walks through one." },
+  { q: "Does it understand other languages?", a: "English only for now." },
 ];
 ---
-<section class="section faq">
-  <h2>Questions</h2>
+<section class="section faq" id="faq">
+  <SectionHead icon="check-capsule">Questions</SectionHead>
   <div class="qs">
     {qs.map((x) => (
       <details>

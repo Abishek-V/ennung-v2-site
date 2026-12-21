@@ -5,6 +5,8 @@
  * `?state=listening|heard|waiting|result|critical` freezes one state for screenshots.
  */
 
+import plans from "../data/plans.json";
+
 type Level = 0 | 1 | 2 | 3 | 4;
 type Decision = "runs" | "asks" | "hold";
 interface Step { tool: string; level: Level; decision: Decision }
@@ -16,6 +18,7 @@ interface Command {
   question?: string;
   preview?: string[];
   done: string;
+  planned: string;
 }
 type State =
   | "rest" | "listening" | "heard" | "understanding" | "waiting" | "critical"
@@ -24,49 +27,57 @@ type State =
 const LEVELS = ["Look", "Create", "Edit", "Outward", "Critical"] as const;
 const WORD_MS = 270;
 
-const COMMANDS: Command[] = [
-  {
-    said: "put the q3 deck on the left and my notes on the right",
-    steps: [
-      { tool: "finder.open", level: 0, decision: "runs" },
-      { tool: "window.tile", level: 1, decision: "runs" },
-      { tool: "window.tile", level: 1, decision: "runs" },
-    ],
-    kind: "runs",
-    done: "Q3 Review.key on the left, Notes on the right.",
-  },
-  {
-    said: "reply to priya and say thursday at four works for me",
-    steps: [{ tool: "gmail.reply", level: 1, decision: "runs" }],
-    kind: "runs",
-    done: "Reply drafted in Gmail. Nothing was sent.",
-  },
-  {
-    said: "tidy my desktop by file type",
-    steps: [{ tool: "finder.tidy", level: 2, decision: "asks" }],
-    kind: "asks",
-    question: "Sort 14 files into 4 folders?",
-    preview: ["Screenshots 8 · PDFs 3 · Images 2 · Other 1", "Undo file saved"],
-    done: "Sorted 14 files into 4 folders. Undo is in the menu.",
-  },
-  {
-    said: "delete node_modules in the sandbox with rm -rf",
-    steps: [{ tool: "terminal.run", level: 4, decision: "hold" }],
-    kind: "critical",
-    question: "Voice can't approve this. Hold ⏎ for a second.",
-    done: "Ran in ~/EnNunG-Sandbox. node_modules is gone.",
-  },
+interface Plan {
+  said: string;
+  path: string;
+  plan_ms: number;
+  flag?: string | null;
+  steps: { tool: string; level: number; args: Record<string, unknown> }[];
+  decisions: Record<string, string>;
+}
+
+/** The words, the fix and the receipt come from COPY.md; steps, levels and timing from plans.json. */
+const SPEC: Omit<Command, "steps" | "kind" | "planned">[] = [
+  { said: "remind me to call amma at six", done: "Reminder set: Call Amma, today at 6:00 PM" },
   {
     said: "open the nodes called grocery list",
     miss: { start: 2, len: 1, to: "Notes" },
-    steps: [{ tool: "notes.open", level: 0, decision: "runs" }],
-    kind: "runs",
-    done: "Opened “Grocery list” in Notes.",
+    done: "Opened “Grocery list” in Notes",
+  },
+  { said: "play some ilaiyaraaja, a little quieter", done: "Playing Ilaiyaraaja, volume down a step" },
+  {
+    said: "tidy my desktop by file type",
+    question: "Tidy the Desktop by file type?",
+    preview: ["folder  ~/Desktop", "files sorted into folders by type, with an undo file"],
+    done: "Tidied the Desktop. Undo is in the menu.",
+  },
+  {
+    said: "delete node_modules in the sandbox with rm -rf",
+    question: "Voice can't approve this. Hold ⏎ for a second.",
+    done: "Ran in the sandbox. node_modules is gone.",
   },
 ];
 
+const DECISION: Record<string, Decision> = { run: "runs", ask: "asks", hold: "hold" };
+
+function fromPlan(spec: (typeof SPEC)[number]): Command {
+  const plan = (plans as Plan[]).find((p) => p.said === spec.said && !p.flag);
+  if (!plan) throw new Error(`No correct captured plan for: ${spec.said}`);
+  const decision = DECISION[plan.decisions.balanced] ?? "asks";
+  const steps = plan.steps.map((s) => ({ tool: s.tool, level: s.level as Level, decision }));
+  const kind = decision === "runs" ? "runs" : decision === "asks" ? "asks" : "critical";
+  const secs = (plan.plan_ms / 1000).toFixed(1);
+  const planned = `planned in ${secs} s ${plan.path === "fast" ? "on the fast path" : "by the local model"}`;
+  let preview = spec.preview;
+  const cmd = plan.steps[0].args.command;
+  if (typeof cmd === "string") preview = [cmd, `in ${String(plan.steps[0].args.folder ?? "")}`];
+  return { ...spec, steps, kind, planned, preview };
+}
+
+const COMMANDS: Command[] = SPEC.map(fromPlan);
+
 const WING: Record<State, string> = {
-  rest: "Hold ⌥",
+  rest: "Hold ⌥ to talk",
   listening: "Listening",
   heard: "Heard",
   understanding: "Understanding",
@@ -84,13 +95,14 @@ export function initHero(): void {
   const found = document.querySelector<HTMLElement>("[data-hero]");
   if (!found) return;
   const hero: HTMLElement = found;
-  const cap = hero.querySelector<HTMLElement>("[data-cap]")!;
+  const hcap = hero.querySelector<HTMLElement>("[data-cap]")!;
   const word = hero.querySelector<HTMLElement>("[data-word]")!;
   const said = hero.querySelector<HTMLElement>("[data-said]")!;
   const plan = hero.querySelector<HTMLElement>("[data-plan]")!;
   const preview = hero.querySelector<HTMLElement>("[data-preview]")!;
   const line = hero.querySelector<HTMLElement>("[data-line]")!;
   const hint = hero.querySelector<HTMLElement>("[data-hint]")!;
+  const ms = hero.querySelector<HTMLElement>("[data-ms]")!;
   const live = hero.querySelector<HTMLElement>("[data-live]")!;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -116,10 +128,10 @@ export function initHero(): void {
 
   function setState(s: State) {
     state = s;
-    cap.dataset.state = s;
+    hcap.dataset.state = s;
     hero.dataset.liveState = s;
     word.textContent = WING[s];
-    cap.setAttribute(
+    hcap.setAttribute(
       "aria-label",
       s === "rest" ? "Hold to talk. Or hold the Right Option key." : `EnNunG: ${WING[s]}`,
     );
@@ -157,6 +169,7 @@ export function initHero(): void {
 
   /* Result */
   function renderPlan() {
+    ms.textContent = cmd.planned;
     plan.innerHTML = cmd.steps
       .map((s) => {
         const dec = s.decision === "hold" ? "hold ⏎" : s.decision;
@@ -171,7 +184,7 @@ export function initHero(): void {
   }
 
   const ring =
-    '<svg class="cap-ring" viewBox="0 0 22 22" aria-hidden="true">' +
+    '<svg class="hcap-ring" viewBox="0 0 22 22" aria-hidden="true">' +
     '<circle class="bg" cx="11" cy="11" r="9"/><circle class="fg" cx="11" cy="11" r="9"/></svg>';
 
   function showWaiting() {
@@ -192,7 +205,7 @@ export function initHero(): void {
 
   function act() {
     clearTimers();
-    cap.classList.remove("holding");
+    hcap.classList.remove("holding");
     renderPlan();
     setState("acting");
     line.innerHTML = '<span class="no">…</span>';
@@ -275,6 +288,7 @@ export function initHero(): void {
     heard = 0;
     renderWords();
     plan.innerHTML = "";
+    ms.textContent = "";
     preview.innerHTML = "";
     line.innerHTML = "";
     hint.innerHTML = "";
@@ -300,7 +314,7 @@ export function initHero(): void {
   function startRing() {
     if (state !== "critical" || ringHeld) return;
     ringHeld = true;
-    cap.classList.add("holding");
+    hcap.classList.add("holding");
     after(1000, () => {
       if (ringHeld) {
         ringHeld = false;
@@ -311,7 +325,7 @@ export function initHero(): void {
   function stopRing() {
     if (!ringHeld) return;
     ringHeld = false;
-    cap.classList.remove("holding");
+    hcap.classList.remove("holding");
     clearTimers();
   }
 
@@ -337,7 +351,7 @@ export function initHero(): void {
       }
       return;
     }
-    if (e.key === " " && document.activeElement === cap) {
+    if (e.key === " " && document.activeElement === hcap) {
       e.preventDefault();
       if (!e.repeat) press();
     }
@@ -345,17 +359,17 @@ export function initHero(): void {
   window.addEventListener("keyup", (e) => {
     if (e.code === "AltRight") release();
     else if (e.key === "Enter") stopRing();
-    else if (e.key === " " && document.activeElement === cap) release();
+    else if (e.key === " " && document.activeElement === hcap) release();
   });
   window.addEventListener("blur", () => {
     release();
     stopRing();
   });
 
-  cap.addEventListener("pointerdown", (e) => {
+  hcap.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    cap.setPointerCapture(e.pointerId);
+    hcap.setPointerCapture(e.pointerId);
     if (state === "waiting") act();
     else if (state === "critical") startRing();
     else press();
@@ -364,9 +378,9 @@ export function initHero(): void {
     release();
     stopRing();
   };
-  cap.addEventListener("pointerup", up);
-  cap.addEventListener("pointercancel", up);
-  cap.addEventListener("contextmenu", (e) => e.preventDefault());
+  hcap.addEventListener("pointerup", up);
+  hcap.addEventListener("pointercancel", up);
+  hcap.addEventListener("contextmenu", (e) => e.preventDefault());
 
   /* Install copy */
   const copyBtn = hero.querySelector<HTMLButtonElement>("[data-copy]");
@@ -383,7 +397,7 @@ export function initHero(): void {
     announce("Install command copied.");
     window.setTimeout(() => {
       copyBtn.classList.remove("copied");
-      if (copyLabel) copyLabel.textContent = "Install with uv";
+      if (copyLabel) copyLabel.textContent = "Copy install command";
     }, 2000);
   });
 
@@ -392,8 +406,8 @@ export function initHero(): void {
   if (frozen) freeze(frozen);
 
   function freeze(name: string) {
-    hero.querySelectorAll<HTMLElement>(".cap, .cap *").forEach((el) => (el.style.transition = "none"));
-    hero.querySelector<HTMLElement>(".cap-result")!.style.animation = "none";
+    hero.querySelectorAll<HTMLElement>(".hcap, .hcap *").forEach((el) => (el.style.transition = "none"));
+    hero.querySelector<HTMLElement>(".hcap-result")!.style.animation = "none";
     const pick = (i: number) => {
       cmd = COMMANDS[i];
       renderWords();
@@ -403,11 +417,12 @@ export function initHero(): void {
       setState("listening");
       paintWords(6, true);
     } else if (name === "heard") {
-      pick(0);
+      pick(1);
       setState("heard");
       paintWords(99, false);
+      strikeMiss();
     } else if (name === "waiting") {
-      pick(2);
+      pick(3);
       paintWords(99, false);
       showWaiting();
     } else if (name === "result") {
@@ -417,10 +432,10 @@ export function initHero(): void {
       setState("done");
       line.innerHTML = `<span class="ok">✓</span><span>${esc(cmd.done)}</span>`;
     } else if (name === "critical") {
-      pick(3);
+      pick(4);
       paintWords(99, false);
       showWaiting();
-      cap.dataset.frozenRing = "";
+      hcap.dataset.frozenRing = "";
     }
   }
 }

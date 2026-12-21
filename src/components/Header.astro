@@ -1,0 +1,129 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+const repo = "https://github.com/Abishek-V/ennung-dev";
+const links = [
+  { href: "#video", label: "How it works", id: "video" },
+  { href: "#apps", label: "Apps", id: "apps" },
+  { href: "#safety", label: "Safety", id: "safety" },
+  { href: "#install", label: "Install", id: "install" },
+];
+---
+<header class="hd" data-header>
+  <div class="hd-in">
+    <a class="hd-brand" href="#top" aria-label="EnNunG, back to top">
+      <Logo variant="lockup" size={22} labelled={false} />
+    </a>
+
+    <div class="hd-now" data-now aria-hidden="true">
+      <span class="hd-now-dot"></span><span class="hd-now-word" data-now-word></span>
+    </div>
+
+    <nav class="hd-nav" aria-label="Main">
+      {links.map((l) => <a href={l.href} data-nav={l.id}>{l.label}</a>)}
+      <a class="hd-gh" href={repo}><Icon name="code" size={16} />GitHub</a>
+    </nav>
+
+    <button class="hd-menu" type="button" aria-expanded="false" aria-controls="hd-sheet" data-menu>
+      <span class="sr-only">Menu</span><i></i><i></i>
+    </button>
+  </div>
+
+  <div class="hd-sheet" id="hd-sheet" data-sheet hidden>
+    <nav aria-label="Main, small screens">
+      {links.map((l) => <a href={l.href} data-nav={l.id}>{l.label}</a>)}
+      <a href={repo}><Icon name="code" size={18} />GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { initHeader } from "../scripts/header";
+  initHeader();
+</script>
+
+<style is:global>
+  .hd {
+    position: sticky; top: 0; z-index: 50; height: 52px;
+    background: rgb(0 0 0 / 0.62);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    backdrop-filter: saturate(160%) blur(18px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .hd.scrolled { border-bottom-color: var(--line); background: rgb(0 0 0 / 0.72); }
+  .hd-in {
+    position: relative; max-width: 1200px; height: 100%; margin: 0 auto;
+    padding: 0 var(--s12); display: flex; align-items: center; justify-content: space-between;
+  }
+  .hd-brand { display: flex; align-items: center; color: var(--ember); border-radius: 6px; }
+  .hd-brand .logo { display: block; }
+  .hd-nav { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+  .hd-nav a {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--text-2);
+    transition: color .2s, background .2s;
+  }
+  .hd-nav a:hover { color: var(--text); }
+  .hd-nav a.on { color: var(--text); background: var(--ink-3); }
+  .hd-nav .hd-gh { margin-left: 8px; border: 1px solid var(--line-2); color: var(--text); }
+  .hd-nav .hd-gh:hover { border-color: var(--text-3); }
+  .hd-gh svg { color: var(--ember); }
+
+  /* The small capsule hanging from the header's centre: the current section, like the app's state word. */
+  .hd-now {
+    position: absolute; left: 50%; top: 50%; z-index: 1;
+    display: flex; align-items: center; gap: 8px;
+    height: 26px; padding: 0 14px 1px;
+    background: var(--ink); border: 1px solid var(--line);
+    border-radius: 13px;
+    font: 500 12.5px/1 var(--font); color: var(--text-2); white-space: nowrap;
+    translate: -50% -20%; opacity: 0;
+    transition: translate var(--spring-time) var(--spring), opacity .2s ease, width var(--spring-time) var(--spring);
+    pointer-events: none;
+  }
+  @media (max-width: 960px) { .hd-now { display: none; } }
+  .hd.has-now .hd-now { translate: -50% -50%; opacity: 1; }
+  .hd-now-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 8px var(--ember); }
+  .hd-now-word { display: inline-block; }
+  .hd-now-word.swap { animation: hd-swap .32s var(--spring); }
+  @keyframes hd-swap { from { opacity: 0; transform: translateY(5px); } }
+
+  .hd-menu {
+    display: none; width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 10px;
+    background: transparent; cursor: pointer; position: relative;
+  }
+  .hd-menu i {
+    position: absolute; left: 12px; width: 16px; height: 1.6px; border-radius: 1px; background: var(--text);
+    transition: transform var(--spring-time) var(--spring), top var(--spring-time) var(--spring);
+  }
+  .hd-menu i:first-of-type { top: 16px; }
+  .hd-menu i:last-of-type { top: 22px; }
+  .hd-menu[aria-expanded="true"] i:first-of-type { top: 19px; transform: rotate(45deg); }
+  .hd-menu[aria-expanded="true"] i:last-of-type { top: 19px; transform: rotate(-45deg); }
+  .hd-sheet {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: rgb(0 0 0 / 0.97);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hd-sheet nav { display: flex; flex-direction: column; padding: var(--s2) var(--s5) var(--s5); }
+  .hd-sheet a {
+    display: flex; align-items: center; gap: 10px; padding: 14px 4px;
+    font: 500 19px/1.2 var(--font-display); text-decoration: none; color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+  .hd-sheet a:last-child { border-bottom: 0; color: var(--text-2); }
+  .hd-sheet a.on { color: var(--ember); }
+  .hd-sheet svg { color: var(--ember); }
+  .hd-sheet:not([hidden]) { animation: hd-sheet .3s var(--spring); }
+  @keyframes hd-sheet { from { opacity: 0; transform: translateY(-6px); } }
+
+  @media (max-width: 860px) {
+    .hd-in { padding: 0 var(--s5); }
+    .hd-nav { display: none; }
+    .hd-menu { display: block; }
+    .hd-now { font-size: 12px; }
+  }
+  @media (min-width: 861px) { .hd-sheet { display: none; } }
+</style>

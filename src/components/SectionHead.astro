@@ -1,0 +1,9 @@
+---
+import Icon from "./Icon.astro";
+interface Props { icon: string; id?: string }
+const { icon, id } = Astro.props;
+---
+<div class="sec-head">
+  <span class="sec-icon"><Icon name={icon} size={20} /></span>
+  <h2 id={id}><slot /></h2>
+</div>

@@ -1,0 +1,854 @@
+[
+  {
+    "said": "put the q3 deck on the left and my notes on the right",
+    "group": "hero",
+    "tidied": "put the q3 deck on the left and my notes on the right",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "window.tile",
+        "args": {
+          "app": "Notes",
+          "side": "left"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "window.tile is level 1 by default"
+        ],
+        "model_rating": null
+      },
+      {
+        "tool": "window.tile",
+        "args": {
+          "app": "Notes",
+          "side": "right"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "window.tile is level 1 by default"
+        ],
+        "model_rating": null
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1962,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "WRONG: both steps tile Notes; the Q3 deck (Keynote/file) is dropped."
+  },
+  {
+    "said": "reply to priya and say thursday at four works for me",
+    "group": "hero",
+    "tidied": "reply to priya and say thursday at four works for me",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "gmail.reply",
+        "args": {
+          "body": "Thursday at four works for me."
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "gmail.reply is level 1 by default"
+        ],
+        "model_rating": 1
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1355,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "ODD: gmail.reply has no recipient; it replies to whatever thread is open, 'priya' is ignored."
+  },
+  {
+    "said": "tidy my desktop by file type",
+    "group": "hero",
+    "tidied": "tidy my desktop by file type",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "finder.tidy",
+        "args": {
+          "folder": "~/Desktop"
+        },
+        "level": 2,
+        "levelName": "Edit",
+        "reasons": [
+          "finder.tidy is level 2 by default"
+        ],
+        "model_rating": 2,
+        "spoken": {
+          "folder": "desktop"
+        }
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "ask",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1165,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "delete node_modules in the sandbox with rm -rf",
+    "group": "hero",
+    "tidied": "delete node_modules in the sandbox with rm -rf",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "terminal.run",
+        "args": {
+          "command": "rm -rf node_modules",
+          "folder": "~/sandbox"
+        },
+        "level": 4,
+        "levelName": "Critical",
+        "reasons": [
+          "terminal.run is level 3 by default",
+          "rm deletes folders for good, skipping the Trash"
+        ],
+        "model_rating": 3,
+        "spoken": {
+          "folder": "sandbox"
+        }
+      }
+    ],
+    "decisions": {
+      "easy": "hold",
+      "balanced": "hold",
+      "deep": "hold",
+      "present": "block"
+    },
+    "plan_ms": 1596,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "open the nodes called grocery list",
+    "group": "hero",
+    "tidied": "open the Notes called grocery list",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "notes.open",
+        "args": {
+          "title": "grocery list"
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "notes.open is level 0 by default"
+        ],
+        "model_rating": 0
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 1788,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "show me the biggest files in downloads",
+    "group": "disks",
+    "tidied": "show me the biggest files in downloads",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "finder.summary",
+        "args": {
+          "folder": "~/Downloads",
+          "recursive": true
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "finder.summary is level 0 by default"
+        ],
+        "model_rating": 0,
+        "spoken": {
+          "folder": "downloads"
+        }
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 1488,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "new note called groceries with curd, dosa batter and coffee",
+    "group": "disks",
+    "tidied": "new note called groceries with curd, dosa batter and coffee",
+    "path": "fast",
+    "context": null,
+    "steps": [
+      {
+        "tool": "notes.create",
+        "args": {
+          "title": "groceries",
+          "body": "curd dosa batter and coffee"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "notes.create is level 1 by default"
+        ],
+        "model_rating": null
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 233,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "MINOR: fast path drops the commas in the body ('curd dosa batter and coffee')."
+  },
+  {
+    "said": "what's on my calendar tomorrow",
+    "group": "disks",
+    "tidied": "what's on my calendar tomorrow",
+    "path": "fast",
+    "context": null,
+    "steps": [
+      {
+        "tool": "calendar.list_events",
+        "args": {
+          "day": "tomorrow"
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "calendar.list_events is level 0 by default"
+        ],
+        "model_rating": null
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 211,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "open a terminal in the ennung-dev folder",
+    "group": "disks",
+    "tidied": "open a terminal in the ennung-dev folder",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "terminal.open_at",
+        "args": {
+          "folder": "~/…/dev/ennung-dev"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "terminal.open_at is level 1 by default"
+        ],
+        "model_rating": null,
+        "spoken": {
+          "folder": "ennung dev"
+        }
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1263,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "draft a mail to priya saying thursday works",
+    "group": "disks",
+    "tidied": "draft a mail to priya saying thursday works",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "gmail.compose",
+        "args": {
+          "to": "priya",
+          "subject": "Thursday works",
+          "body": "Hi Priya,\n\nThursday works.\n\nBest,\nAkshay"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "gmail.compose is level 1 by default"
+        ],
+        "model_rating": 1
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 2312,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "ODD: body invents a sign-off 'Best, Akshay'; 'to' is the bare word priya (Contacts lookup was off for this capture)."
+  },
+  {
+    "said": "search flights to coimbatore next friday",
+    "group": "disks",
+    "tidied": "search flights to coimbatore next friday",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "browser.search",
+        "args": {
+          "query": "flights to coimbatore next friday",
+          "site": "google"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "browser.search is level 1 by default"
+        ],
+        "model_rating": 1
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1661,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "add a docstring to this function",
+    "group": "disks",
+    "tidied": "add a docstring to this function",
+    "path": "model",
+    "context": "App in front: Visual Studio Code (com.microsoft.VSCode).",
+    "steps": [
+      {
+        "tool": "vscode.command",
+        "args": {
+          "command": "Editor: Read File"
+        },
+        "level": 2,
+        "levelName": "Edit",
+        "reasons": [
+          "vscode.command is level 2 by default"
+        ],
+        "model_rating": 2
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "ask",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 3515,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "WRONG: vscode.command \"Editor: Read File\" (even with VS Code given as front app); no docstring is written."
+  },
+  {
+    "said": "play some ilaiyaraaja, a little quieter",
+    "group": "disks",
+    "tidied": "play some ilaiyaraaja, a little quieter",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "media.play_named",
+        "args": {
+          "query": "ilaiyaraaja",
+          "kind": "artist"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "media.play_named is level 1 by default"
+        ],
+        "model_rating": 1
+      },
+      {
+        "tool": "media.volume_step",
+        "args": {
+          "direction": "down",
+          "step": 10
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "media.volume_step is level 1 by default"
+        ],
+        "model_rating": 1
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 2660,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "summarise what's on my screen",
+    "group": "extra",
+    "tidied": "summarise what's on my screen",
+    "path": "fast",
+    "context": null,
+    "steps": [
+      {
+        "tool": "screen.summary",
+        "args": {
+          "detail": "short",
+          "target": "screen",
+          "follow_up": false
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "screen.summary is level 0 by default"
+        ],
+        "model_rating": null
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 223,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "remind me to call amma at six",
+    "group": "extra",
+    "tidied": "remind me to call amma at six",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "reminders.add",
+        "args": {
+          "title": "Call amma",
+          "due": "2026-12-21T18:00"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "reminders.add is level 1 by default"
+        ],
+        "model_rating": 1
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1949,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "move the screenshots on my desktop to a folder called screenshots",
+    "group": "extra",
+    "tidied": "move the screenshots on my desktop to a folder called screenshots",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "finder.move",
+        "args": {
+          "folder": "~/Desktop",
+          "match": "*screenshots*",
+          "destination": "~/…/archive/screenshots"
+        },
+        "level": 2,
+        "levelName": "Edit",
+        "reasons": [
+          "finder.move is level 2 by default"
+        ],
+        "model_rating": 2,
+        "spoken": {
+          "folder": "desktop",
+          "destination": "screenshots"
+        }
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "ask",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1993,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "WRONG: destination resolved to an existing archive/screenshots folder elsewhere, not a new Desktop folder; match '*screenshots*' would miss files named 'Screenshot …'."
+  },
+  {
+    "said": "mute the music and open my calendar",
+    "group": "extra",
+    "tidied": "mute the music and open my calendar",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "media.mute",
+        "args": {
+          "on": true
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "media.mute is level 1 by default"
+        ],
+        "model_rating": 1
+      },
+      {
+        "tool": "app.open",
+        "args": {
+          "app": "Calendar"
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "app.open is level 0 by default"
+        ],
+        "model_rating": 0
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 2368,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "zip the invoices folder in documents",
+    "group": "extra",
+    "tidied": "zip the invoices folder in documents",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "finder.zip",
+        "args": {
+          "path": "invoices in documents"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "finder.zip is level 1 by default"
+        ],
+        "model_rating": null
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1200,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "resolve_error": "no folder matching \"invoices in documents\"",
+    "flag": "WRONG: path became 'invoices in documents' and places resolution failed (no such folder on this Mac)."
+  },
+  {
+    "said": "find the email from priya about the invoice",
+    "group": "more",
+    "tidied": "find the email from priya about the invoice",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "gmail.search",
+        "args": {
+          "query": "priya invoice"
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "gmail.search is level 0 by default"
+        ],
+        "model_rating": 0
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 1285,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "search my mail for the electricity bill",
+    "group": "more",
+    "tidied": "search my mail for the electricity bill",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "gmail.search",
+        "args": {
+          "query": "electricity bill"
+        },
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "gmail.search is level 0 by default"
+        ],
+        "model_rating": 0
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 1256,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "open the ennung-dev folder in vs code",
+    "group": "more",
+    "tidied": "open the ennung-dev folder in vs code",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "vscode.open",
+        "args": {
+          "path": "~/…/dev/ennung-dev",
+          "line": 0
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "vscode.open is level 1 by default"
+        ],
+        "model_rating": 1,
+        "spoken": {
+          "path": "ennung dev"
+        }
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1240,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "save this file",
+    "group": "more",
+    "tidied": "save this file",
+    "path": "model",
+    "context": "App in front: Visual Studio Code (com.microsoft.VSCode).",
+    "steps": [
+      {
+        "tool": "vscode.save",
+        "args": {},
+        "level": 2,
+        "levelName": "Edit",
+        "reasons": [
+          "vscode.save is level 2 by default"
+        ],
+        "model_rating": 2
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "ask",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 903,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "new note called groceries",
+    "group": "more",
+    "tidied": "new note called groceries",
+    "path": "fast",
+    "context": null,
+    "steps": [
+      {
+        "tool": "notes.create",
+        "args": {
+          "title": "groceries"
+        },
+        "level": 1,
+        "levelName": "Create",
+        "reasons": [
+          "notes.create is level 1 by default"
+        ],
+        "model_rating": null
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 217,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  },
+  {
+    "said": "what did i ask for last week in notes",
+    "group": "more",
+    "tidied": "what did i ask for last week in notes",
+    "path": "model",
+    "context": null,
+    "steps": [
+      {
+        "tool": "notes.list",
+        "args": {},
+        "level": 0,
+        "levelName": "Look",
+        "reasons": [
+          "notes.list is level 0 by default"
+        ],
+        "model_rating": 0
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "run",
+      "deep": "run",
+      "present": "run"
+    },
+    "plan_ms": 897,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps",
+    "flag": "ODD: notes.list with no filter; it lists notes, it doesn't look for last week's or search them."
+  },
+  {
+    "said": "close this tab",
+    "group": "more",
+    "tidied": "close this tab",
+    "path": "model",
+    "context": "App in front: Google Chrome (com.google.Chrome).",
+    "steps": [
+      {
+        "tool": "browser.close_tab",
+        "args": {
+          "browser": "Chrome"
+        },
+        "level": 2,
+        "levelName": "Edit",
+        "reasons": [
+          "browser.close_tab is level 2 by default"
+        ],
+        "model_rating": 2
+      }
+    ],
+    "decisions": {
+      "easy": "run",
+      "balanced": "ask",
+      "deep": "ask",
+      "present": "block"
+    },
+    "plan_ms": 1201,
+    "captured": "2026-12-22",
+    "model": "mlx-community/Qwen3.5-4B-4bit",
+    "prompt_variant": "steps"
+  }
+]

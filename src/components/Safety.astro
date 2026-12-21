@@ -1,12 +1,23 @@
 ---
-// "You decide what runs on its own": modes, the 0–4 scale, and the real approval panel.
+// "You set how careful it is": the mode, the 0–4 levels, and the approval panel showing the
+// decision EnNunG really made for three captured plans (plans.json), in each mode.
+import Icon from "./Icon.astro";
+import SectionHead from "./SectionHead.astro";
+import plans from "../data/plans.json";
+
 const modes = [["easy", "Easy"], ["balanced", "Balanced"], ["deep", "Deep work"], ["present", "Present"]];
+const notes: Record<string, string> = {
+  easy: "Easy: looks, creates and edits go ahead; sends, Trash and commands wait.",
+  balanced: "Balanced: looks and new things go ahead; edits and anything outward wait.",
+  deep: "Deep work: only looking goes ahead.",
+  present: "Present: only looking goes ahead, and everything else is blocked.",
+};
 const levels = [
-  ["Look", "Read a page, list notes"],
-  ["Create", "New note, open a tab"],
-  ["Edit", "Move files, add to a note"],
-  ["Outward", "Send a mail, any terminal command"],
-  ["Critical", "rm -rf, sudo, passwords"],
+  ["Look", "finder.summary · gmail.search"],
+  ["Create", "reminders.add · notes.create"],
+  ["Edit", "finder.tidy · vscode.save"],
+  ["Outward", "gmail.send · terminal.run"],
+  ["Critical", "rm -rf · sudo · emptying the Trash"],
 ];
 const sym = [
   '<path d="M2 8s2.5-4.5 6-4.5S14 8 14 8s-2.5 4.5-6 4.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.8"/>',
@@ -15,18 +26,25 @@ const sym = [
   '<path d="M2 7.5L14 2.5 10 14 7.5 9z"/>',
   '<path d="M8 2.5L14 13H2zM8 6.5v3M8 11.5v.1"/>',
 ];
-const icon = (l: number, size = 14) => `<svg style="color:var(--l${l})" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sym[l]}</svg>`;
-const cmds = [
-  { id: "reply", say: "reply to priya and say thursday works", level: 1, q: "Draft this reply?", step: "gmail.reply", preview: "To: Priya\nRe: Thursday\n\nThursday works for me.\nSaved as a draft. Nothing is sent.", done: "Reply drafted in Gmail. Nothing was sent." },
-  { id: "tidy", say: "tidy my desktop by file type", level: 2, q: "Sort 14 files into 4 folders?", step: "finder.tidy", preview: "Screenshots 8 · PDFs 3 · Images 2 · Other 1\nUndo file saved", note: "14 files. More than 20 would raise it to 3.", done: "Sorted 14 files into 4 folders. Undo is in the menu." },
-  { id: "rm", say: "delete node_modules with rm -rf", level: 4, terminal: true, q: "Run this command?", step: "terminal.run", preview: "$ rm -rf node_modules\n~/EnNunG-Sandbox", done: "" },
+const lvIcon = (l: number, size = 14) => `<svg style="color:var(--l${l})" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sym[l]}</svg>`;
+
+// The three real plans, with the question the panel asks and the receipt when it's done.
+const pick = [
+  { id: "remind", said: "remind me to call amma at six", q: "Add a reminder: Call amma, today at 6:00 PM?", done: "Reminder set: Call Amma, today at 6:00 PM" },
+  { id: "tidy", said: "tidy my desktop by file type", q: "Tidy the Desktop by file type?", done: "Tidied the Desktop. Undo is in the menu." },
+  { id: "rm", said: "delete node_modules in the sandbox with rm -rf", q: "Run rm -rf node_modules in the sandbox?", done: "Ran in the sandbox. node_modules is gone." },
 ];
-const mark = '<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>';
+const cmds = pick.map((c) => {
+  const p = plans.find((x) => x.said === c.said && !("flag" in x && x.flag));
+  if (!p) throw new Error(`No clean capture for "${c.said}"`);
+  return { ...c, path: p.path, ms: p.plan_ms, decisions: p.decisions,
+    steps: p.steps.map((s) => ({ tool: s.tool, args: s.args as Record<string, unknown>, level: s.level })) };
+});
 const names = ["Look", "Create", "Edit", "Outward", "Critical"];
 ---
 <section class="section safety" id="safety" aria-labelledby="safety-h" data-safety>
-  <h2 id="safety-h">You decide what runs on its own</h2>
-  <p class="line">Every step gets a level from 0 to 4. Your mode sets how high it can go without asking.</p>
+  <SectionHead icon="shield-levels" id="safety-h">You set how careful it is</SectionHead>
+  <p class="line">Every step gets a level, from 0 (just looking) to 4 (can't be undone). Your mode decides which levels go ahead on their own and which wait for you.</p>
 
   <div class="sf-grid">
     <div class="sf-left">
@@ -36,141 +54,125 @@ const names = ["Look", "Create", "Edit", "Outward", "Critical"];
           <button type="button" role="radio" data-mode={id} aria-checked={id === "balanced" ? "true" : "false"} tabindex={id === "balanced" ? 0 : -1} style={`--k:${i}`}>{name}</button>
         ))}
       </div>
+      <p class="sf-modeline" data-modeline aria-live="polite">{notes.balanced}</p>
       <ol class="scale" data-scale>
         {levels.map(([n, ex], l) => (
-          <li class="cell" data-l={l} style={`--lc:var(--l${l})`}>
-            <span class="cell-sym" set:html={icon(l, 16)} />
+          <li class="cell" data-l={l}>
+            <span class="cell-sym" set:html={lvIcon(l, 16)} />
             <span class="cell-n">{l} · {n}</span>
             <span class="cell-ex">{ex}</span>
-            <span class="cell-state" data-state>Runs</span>
+            <span class="cell-state" data-state></span>
           </li>
         ))}
       </ol>
-      <p class="sf-modeline" data-modeline aria-live="polite"></p>
     </div>
 
     <div class="sf-right">
-      <div class="cmds" role="radiogroup" aria-label="Try a command">
+      <div class="cmds" role="radiogroup" aria-label="Pick a command">
         {cmds.map((c, i) => (
-          <button type="button" role="radio" class="cmd" data-cmd={c.id} aria-checked={i === 0 ? "true" : "false"}>
-            <span set:html={icon(c.level)} /> “{c.say}”{c.note && <small>{c.note}</small>}
+          <button type="button" role="radio" class="cmd" data-cmd={c.id} aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+            <span class="cmd-said">“{c.said}”</span>
+            <span class="cmd-step"><span set:html={lvIcon(c.steps[0].level)} /><code>{c.steps[0].tool}</code><span style={`color:var(--l${c.steps[0].level})`}>{names[c.steps[0].level]} · {c.steps[0].level}</span></span>
           </button>
         ))}
       </div>
       <div class="stage">
-        <div class="notch-strip"><div class="notch"></div></div>
-        <div class="panel" data-panel aria-live="polite">
-          {cmds.filter((c) => c.done).map((c) => (
-            <div class="pv" data-view={`run-${c.id}`} hidden>
-              <div class="pill-row"><span class="gl" set:html={mark} /><span class="ok">✓ {c.done}</span></div>
-            </div>
-          ))}
-          <div class="pv" data-view="blocked" hidden>
-            <div class="pill-row"><span class="gl" set:html={mark} /><span class="no">✕ Blocked in Present mode</span></div>
-          </div>
-          {cmds.map((c) => (
-            <div class="pv ask" data-view={`ask-${c.id}`} hidden>
-              <div class="ask-head"><span class="gl" set:html={mark} /><span class="ask-state">Waiting for you</span></div>
-              <p class="ask-q">{c.level === 4 && <span class="warn" set:html={icon(4, 16)} />}{c.q}</p>
-              <div class="step"><span set:html={icon(c.level)} /><code>{c.step}</code><span class="step-l" style={`color:var(--l${c.level})`}>{names[c.level]} · {c.level}</span></div>
-              <pre class="card">{c.preview}</pre>
-              <div class="btns">
-                <button type="button" class="b-cancel" tabindex="-1">Cancel <kbd>esc</kbd></button>
-                {c.level === 4
-                  ? <button type="button" class="b-approve hold" data-hold tabindex="-1"><svg class="ring" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" /><circle class="fill" cx="10" cy="10" r="8" pathLength="1" /></svg>Approve · hold <kbd>⏎</kbd></button>
-                  : <button type="button" class="b-approve" tabindex="-1">Approve <kbd>⏎</kbd></button>}
-              </div>
-              {c.level === 4 && <p class="never">Voice can't approve this.</p>}
-            </div>
-          ))}
-        </div>
+        <div class="notch"></div>
+        <div class="panel" data-panel aria-live="polite"></div>
       </div>
     </div>
   </div>
 
   <ul class="facts">
-    <li>Critical steps take a click or a one-second hold. Never your voice.</li>
-    <li>No answer in 30 seconds means no.</li>
-    <li>Text from emails and pages is never read as instructions.</li>
+    <li><span class="fact-ic"><Icon name="hold-ring" size={22} /></span>Level 4 steps need a click or a one-second key hold. Saying “yes” won't do it.</li>
+    <li><span class="fact-ic"><Icon name="undo" size={22} /></span>If you don't answer within 30 seconds, the answer is no.</li>
+    <li><span class="fact-ic"><Icon name="lock" size={22} /></span>Text it reads in emails and web pages is treated as text, never as instructions.</li>
   </ul>
-  <script type="application/json" data-safety-cmds set:html={JSON.stringify(cmds.map(({ id, level, terminal }) => ({ id, level, terminal: !!terminal })))} />
+  <script type="application/json" data-safety-cmds set:html={JSON.stringify(cmds)} />
+  <script type="application/json" data-safety-notes set:html={JSON.stringify(notes)} />
 </section>
 
 <style>
   .sf-grid{margin-top:var(--s12);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s10);align-items:start}
   .seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:14px;background:var(--ink-2);border:1px solid var(--line)}
-  .seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:10px;background:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-2),0 2px 8px rgb(0 0 0 / .5);transform:translateX(calc(var(--k, 1) * 100%));transition:transform var(--spring-time) var(--spring)}
+  .seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:10px;background:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-2),0 2px 8px rgb(0 0 0 / .5);transform:translateX(calc(var(--k, 1) * 100%));transition:transform var(--spring-time) var(--spring);pointer-events:none}
   .seg button{position:relative;z-index:1;font:500 14px/1 var(--font);color:var(--text-2);background:none;border:0;padding:11px 6px;border-radius:10px;cursor:pointer}
+  .seg button:hover{color:var(--text)}
   .seg button[aria-checked="true"]{color:var(--text)}
   .seg button:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
+  .sf-modeline{margin:var(--s4) 0 0;font-size:16px;line-height:1.45;color:var(--text);min-height:2.9em}
 
-  .scale{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:6px}
-  .cell{display:grid;grid-template-columns:24px 120px 1fr auto;align-items:center;gap:var(--s3);padding:12px 14px;border-radius:12px;background:var(--ink-1);border:1px solid var(--line);transition:background .3s,border-color .3s}
+  .scale{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:6px}
+  .cell{display:grid;grid-template-columns:24px 96px 1fr auto;align-items:center;gap:var(--s3);padding:12px 14px;border-radius:12px;background:var(--ink-1);border:1px solid var(--line);transition:background .3s,border-color .3s,opacity .3s}
   .cell-sym{display:flex}
   .cell-n{font:600 15px var(--font);color:var(--text)}
-  .cell-ex{font-size:14px;color:var(--text-3)}
+  .cell-ex{font:12px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cell-state{font:500 12px/1 var(--font);padding:6px 10px;border-radius:999px;white-space:nowrap;transition:background .3s,color .3s}
   .cell[data-s="run"] .cell-state{background:rgb(48 209 88 / .14);color:var(--l1)}
   .cell[data-s="ask"] .cell-state{background:rgb(10 132 255 / .16);color:rgb(100 180 255)}
   .cell[data-s="hold"] .cell-state{background:rgb(255 69 58 / .16);color:var(--l4)}
   .cell[data-s="block"] .cell-state{background:var(--ink-3);color:var(--text-3)}
-  .cell[data-s="run"]{border-color:rgb(48 209 88 / .25)}
   .cell[data-s="block"]{opacity:.55}
-  .cell.hit{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember)}
-  .sf-modeline{margin:var(--s4) 0 0;font-size:15px;color:var(--text-2);min-height:1.4em}
+  .cell.hit{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember);opacity:1}
 
-  .cmds{display:flex;flex-direction:column;gap:6px}
-  .cmd{display:flex;align-items:center;gap:var(--s2);text-align:left;font:500 14px/1.3 var(--font);color:var(--text-2);background:var(--ink-1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
-  .cmd{flex-wrap:wrap}
-  .cmd span{display:flex}
-  .cmd small{flex-basis:100%;padding-left:22px;font-size:12px;color:var(--text-3)}
-  .cmd[aria-checked="true"]{color:var(--text);border-color:var(--line-2);background:var(--ink-2)}
+  .cmds{display:grid;gap:6px}
+  .cmd{display:grid;gap:6px;text-align:left;font:inherit;background:var(--ink-1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;transition:border-color .2s,background .2s}
+  .cmd:hover{border-color:var(--line-2)}
+  .cmd-said{font:14.5px/1.35 var(--mono);color:var(--text-2)}
+  .cmd-step{display:flex;align-items:center;gap:8px;font:500 12px var(--font)}
+  .cmd-step span:first-child{display:flex}
+  .cmd-step code{font:500 12px var(--mono);color:var(--text-3)}
+  .cmd[aria-checked="true"]{border-color:var(--ember);background:var(--ink-2)}
+  .cmd[aria-checked="true"] .cmd-said{color:var(--text)}
   .cmd:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 
-  .stage{position:relative;margin-top:var(--s4);height:340px;border-radius:20px;overflow:hidden;background:radial-gradient(70% 60% at 50% 0%,rgb(255 170 60 / .22),rgb(120 50 20 / .12) 45%,rgb(40 22 60 / .14) 70%,var(--ink-1));border:1px solid var(--line)}
-  .stage::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(70% 60% at 50% 0%,black,transparent);opacity:.5;pointer-events:none}
-  .notch-strip{position:relative;height:28px;background:var(--ink);z-index:2;display:flex;justify-content:center}
-  .notch{width:var(--notch-w);height:var(--notch-h);background:var(--ink);border-radius:0 0 12px 12px}
-  .panel{position:relative;z-index:3;margin:-2px auto 0;width:min(380px,calc(100% - 32px));background:var(--ink);border-radius:0 0 var(--cap-r) var(--cap-r);overflow:hidden;height:var(--h,52px);box-shadow:0 20px 50px rgb(0 0 0 / .5);transition:height var(--spring-time) var(--spring),width var(--spring-time) var(--spring)}
-  .panel.small{width:min(380px,calc(100% - 32px));border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest)}
-  .pv{padding:14px 18px 18px}
-  .pv[hidden]{display:none}
-  .pill-row{display:flex;align-items:center;gap:var(--s3);font:500 14px/1.35 var(--font);justify-content:center;padding-top:6px;text-align:left}
-  .pill-row .gl{flex:none}
-  .gl{color:var(--ember);display:flex}
-  .ok{color:var(--l1)}
-  .no{color:var(--text-2)}
-  .ask-head{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
-  .ask-state{font-size:13px;color:var(--text-2)}
-  .ask-q{display:flex;align-items:center;gap:var(--s2);margin:var(--s3) 0 0;font:600 18px/1.2 var(--font-display);color:var(--text)}
-  .warn{display:flex}
-  .step{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:var(--s2);margin-top:var(--s3);padding:8px 10px;border-radius:10px;background:var(--ink-2)}
-  .step span:first-child{display:flex}
-  .step code{font:500 13px var(--mono);color:var(--text)}
-  .step-l{font:500 12px var(--font)}
-  .card{margin:var(--s2) 0 0;padding:10px 12px;border-radius:10px;background:var(--ink-1);border:1px solid var(--line);font:13px/1.45 var(--mono);color:var(--text-2);white-space:pre-wrap}
-  .btns{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--s2);margin-top:var(--s4)}
-  .btns button{display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px/1 var(--font);border:0;border-radius:10px;padding:11px 10px;cursor:pointer}
-  .b-cancel{background:var(--ink-3);color:var(--text)}
-  .b-approve{background:var(--approve);color:white}
-  kbd{font:500 11px var(--mono);opacity:.7}
-  .ring circle{fill:none;stroke:rgb(255 255 255 / .35);stroke-width:2.4}
-  .ring .fill{stroke:white;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:center}
-  .hold.holding .ring .fill{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
-  .never{margin:var(--s2) 0 0;font-size:12px;color:var(--text-3);text-align:center}
+  .stage{position:relative;isolation:isolate;margin-top:var(--s4);min-height:300px;padding-bottom:var(--s6);border-radius:20px;overflow:hidden;background:radial-gradient(70% 60% at 50% 0%,rgb(255 170 60 / .26),rgb(120 50 20 / .14) 45%,rgb(40 22 60 / .16) 70%,var(--ink-1));border:1px solid var(--line)}
+  .stage::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(70% 60% at 50% 0%,black,transparent);opacity:.5}
+  .notch{position:absolute;z-index:1;top:0;left:50%;translate:-50% 0;width:var(--notch-w);height:var(--notch-h);background:var(--ink);border-radius:0 0 12px 12px;pointer-events:none}
+  .panel{position:relative;z-index:2;margin:0 auto;width:min(420px,calc(100% - 32px));background:var(--ink);border-radius:0 0 var(--cap-r) var(--cap-r);overflow:hidden;box-shadow:0 20px 50px rgb(0 0 0 / .5),0 0 0 1px rgb(255 255 255 / .04)}
+  .panel[data-view="run"],.panel[data-view="block"],.panel[data-view="done"],.panel[data-view="cancelled"]{border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest)}
+  .panel :global(.wings){display:flex;align-items:center;justify-content:space-between;height:var(--notch-h);padding:0 16px}
+  .panel :global(.gl){display:flex;color:var(--ember)}
+  .panel :global(.wd){font:500 12px/1 var(--font);color:var(--text-2)}
+  .panel :global(.body){padding:6px 20px 20px;display:grid;gap:10px;animation:pin .3s var(--spring) both}
+  @keyframes pin{from{opacity:0;transform:translateY(-6px)}}
+  .panel :global(.res){display:flex;align-items:center;gap:10px;margin:0;font:500 15px/1.35 var(--font);color:var(--text)}
+  .panel :global(.res svg){flex:none}
+  .panel :global(.meta){margin:0;font:12px/1.4 var(--mono);color:var(--text-3)}
+  .panel :global(.q){margin:0;font:600 18px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
+  .panel :global(.step){display:grid;grid-template-columns:16px auto 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--ink-2);font:12px var(--mono);color:var(--text-2)}
+  .panel :global(.step svg){display:block}
+  .panel :global(.step code){font:500 13px var(--mono);color:var(--text)}
+  .panel :global(.step .a){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel :global(.step .l){font:500 12px var(--font)}
+  .panel :global(.why){margin:0;font-size:13px;color:var(--text-2)}
+  .panel :global(.btns){display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:4px}
+  .panel :global(.btns button){display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px/1 var(--font);border:0;border-radius:10px;padding:11px 10px;cursor:pointer}
+  .panel :global(.btns button:focus-visible){outline:2px solid var(--ember);outline-offset:2px}
+  .panel :global(.b-cancel){background:var(--ink-3);color:var(--text)}
+  .panel :global(.b-approve){background:var(--approve);color:white;user-select:none;-webkit-user-select:none}
+  .panel :global(kbd){font:500 11px var(--mono);opacity:.7}
+  .panel :global(.ring circle){fill:none;stroke:rgb(255 255 255 / .35);stroke-width:2.4}
+  .panel :global(.ring .fill){stroke:white;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:center}
+  .panel :global(.holding .ring .fill){stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+  .panel :global(.never){margin:0;font-size:12px;color:var(--text-3);text-align:center}
 
-  .facts{list-style:none;margin:var(--s12) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4)}
-  .facts li{padding-top:var(--s4);border-top:1px solid var(--line-2);font-size:17px;line-height:1.4;color:var(--text)}
+  .facts{list-style:none;margin:var(--s12) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s6)}
+  .facts li{display:grid;gap:var(--s3);align-content:start;padding-top:var(--s5);border-top:1px solid var(--line-2);font-size:17px;line-height:1.45;color:var(--text)}
+  .fact-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--ink-2);border:1px solid var(--line);color:var(--ember)}
 
-  .safety.frozen :global(*){transition:none!important}
+  .safety.frozen :global(*){transition:none!important;animation:none!important}
   @media (max-width:900px){
     .sf-grid{grid-template-columns:minmax(0,1fr)}
-    .stage{height:300px}
     .facts{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
     .cell{grid-template-columns:22px minmax(0,1fr) auto}
     .cell-ex{grid-column:2/3;grid-row:2}
+    .seg button{font-size:12px;padding:10px 2px}
+    .panel :global(.step){grid-template-columns:16px 1fr auto}
+    .panel :global(.step .a){display:none}
   }
-  @media (max-width:420px){ .seg button{font-size:12px;padding:10px 2px} }
 </style>
 
 <script>

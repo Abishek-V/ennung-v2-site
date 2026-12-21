@@ -1,23 +1,42 @@
 ---
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
 const cards = [
-  { worry: "I’m mid-call and need the Q3 deck on screen.", answer: "Say it while you keep talking.",
-    strip: `<span class="ok">✓</span> Q3 Review.key on the left half` },
-  { worry: "I don’t want my voice on someone’s server.", answer: "Nothing leaves your Mac.",
-    strip: `<span class="dim">Wi-Fi off ·</span> <span class="ok">✓</span> Note created` },
-  { worry: "What if it deletes the wrong thing?", answer: "It asks first, and deletes go to the Trash.",
-    strip: `<span class="ask">▶</span> Move 3 files to Trash? <span class="dim">⏎ approve · esc</span>` },
-  { worry: "I’m sharing my screen in five minutes.", answer: "Present mode only looks. It never acts.",
-    strip: `<span class="no">✕</span> Blocked in Present mode` },
+  {
+    icon: "option-key",
+    worry: "You're in the middle of a thought and don't want to leave the editor.",
+    answer: "Hold the key, say “remind me to call amma at six” and keep typing. The reminder is there when you look.",
+    strip: `<span class="ok">✓</span> Reminder set: Call Amma, today at 6:00 PM`,
+  },
+  {
+    icon: "wifi-off",
+    worry: "You'd rather your voice didn't go to a data centre.",
+    answer: "Speech becomes text on your Mac's GPU. Turn the Wi-Fi off and it works the same.",
+    strip: `<span class="dim">Wi-Fi off</span> <span class="ok">✓</span> Opened “Grocery list” in Notes`,
+  },
+  {
+    icon: "trash",
+    worry: "You're worried it'll delete the wrong thing.",
+    answer: "Deletes go to the Trash, never rm. Bulk moves show a dry run first and leave an undo file.",
+    strip: `<span class="ask">●</span> Tidy the Desktop by file type? <span class="dim">⏎ approve · esc</span>`,
+  },
+  {
+    icon: "eye",
+    worry: "You're about to share your screen.",
+    answer: "Switch to Present mode and it will only look. Actions are blocked outright, not even asked about.",
+    strip: `<span class="no">✕</span> Blocked in Present mode`,
+  },
 ];
 ---
-<section class="section moments">
-  <h2>For the moments you’d rather not click</h2>
+<section class="section moments" id="moments">
+  <SectionHead icon="mic-wave">The small moments it's built for</SectionHead>
   <ul class="m-grid">
     {cards.map((c) => (
       <li class="m-card" tabindex="0">
-        <p class="m-worry">“{c.worry}”</p>
+        <span class="m-icon"><Icon name={c.icon} size={20} /></span>
+        <p class="m-worry">{c.worry}</p>
         <p class="m-answer">{c.answer}</p>
-        <div class="m-screen">
+        <div class="m-screen" aria-hidden="true">
           <div class="m-strip mono" set:html={c.strip} />
         </div>
       </li>
@@ -30,8 +49,9 @@ const cards = [
   .m-card{position:relative;display:flex;flex-direction:column;min-height:300px;padding:var(--s8) var(--s8) 0;border-radius:28px;background:linear-gradient(180deg,var(--ink-1),rgb(6 6 8));border:1px solid var(--line);overflow:hidden;outline:none;transition:border-color .3s}
   .m-card:hover,.m-card:focus-visible{border-color:var(--line-2)}
   .m-card:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
-  .m-worry{margin:0;font-size:20px;line-height:1.35;font-style:italic;color:var(--text-2)}
-  .m-answer{margin:var(--s4) 0 var(--s10);font:600 clamp(21px,2vw,25px)/1.25 var(--font-display);letter-spacing:-0.015em;color:var(--text)}
+  .m-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--ink-2);border:1px solid var(--line);color:var(--ember);margin-bottom:var(--s5)}
+  .m-worry{margin:0;font:600 clamp(20px,1.9vw,23px)/1.3 var(--font-display);letter-spacing:-0.015em;color:var(--text)}
+  .m-answer{margin:var(--s3) 0 var(--s8);font-size:17px;line-height:1.5;color:var(--text-2)}
   .m-screen{position:relative;margin-top:auto;height:96px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:rgb(14 14 18);display:flex;justify-content:center;overflow:hidden}
   .m-screen::before{content:"";position:absolute;left:50%;top:-30px;width:80%;height:120px;translate:-50% 0;background:radial-gradient(50% 50% at 50% 30%,rgb(255 170 60 / .32),rgb(120 50 20 / .14) 55%,transparent 80%);opacity:.6;transition:opacity .4s,transform var(--spring-time) var(--spring)}
   .m-strip{position:relative;align-self:flex-start;padding:12px 22px 13px;border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest);background:#000;font-size:13px;color:var(--text);white-space:nowrap;transform-origin:50% 0;transition:transform var(--spring-time) var(--spring),padding var(--spring-time) var(--spring),border-radius var(--spring-time) var(--spring),box-shadow .4s}

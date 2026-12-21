@@ -1,19 +1,10 @@
 ---
 import { markSvg } from "../lib/glyph";
+import Logo from "./Logo.astro";
 const INSTALL = "uv tool install git+https://github.com/Abishek-V/ennung-dev";
 const bars = Array.from({ length: 22 }, (_, i) => i);
 ---
-<header class="hero" data-hero id="top">
-  <nav class="hero-nav" aria-label="Main">
-    <a class="hero-brand" href="#top"><Fragment set:html={markSvg(22)} /> EnNunG</a>
-    <div class="hero-links">
-      <a href="#video">How it works</a>
-      <a href="#safety">Safety</a>
-      <a href="https://github.com/Abishek-V/ennung-dev">GitHub</a>
-      <a class="hero-pill" href="#install">Install</a>
-    </div>
-  </nav>
-
+<section class="hero" data-hero id="top" aria-labelledby="hero-h">
   <div class="hero-scene">
     <div class="hero-screen">
       <div class="hero-glow" aria-hidden="true"></div>
@@ -23,26 +14,27 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
       </div>
 
       <div
-        class="cap"
+        class="hcap"
         data-cap
         data-state="rest"
         role="button"
         tabindex="0"
         aria-label="Hold to talk. Or hold the Right Option key."
       >
-        <span class="cap-wing cap-left"><Fragment set:html={markSvg(22, "cap-glyph")} /></span>
-        <span class="cap-wing cap-right" data-word>Hold ⌥</span>
-        <div class="cap-body">
-          <div class="cap-inner">
-            <p class="cap-said mono" data-said></p>
-            <div class="cap-wave" aria-hidden="true">
+        <span class="hcap-wing hcap-left"><Fragment set:html={markSvg(22, "hcap-glyph")} /></span>
+        <span class="hcap-wing hcap-right" data-word>Hold ⌥ to talk</span>
+        <div class="hcap-body">
+          <div class="hcap-inner">
+            <p class="hcap-said mono" data-said></p>
+            <div class="hcap-wave" aria-hidden="true">
               {bars.map((i) => <i style={`--i:${i}`}></i>)}
             </div>
-            <div class="cap-result" data-result>
-              <ul class="cap-plan mono" data-plan></ul>
-              <div class="cap-preview mono" data-preview></div>
-              <p class="cap-line" data-line></p>
-              <p class="cap-hint mono" data-hint></p>
+            <div class="hcap-result" data-result>
+              <ul class="hcap-plan mono" data-plan></ul>
+              <p class="hcap-ms mono" data-ms></p>
+              <div class="hcap-preview mono" data-preview></div>
+              <p class="hcap-line" data-line></p>
+              <p class="hcap-hint mono" data-hint></p>
             </div>
           </div>
         </div>
@@ -51,24 +43,29 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
   </div>
 
   <div class="hero-copy">
-    <h1 class="hero-mark">
-      <span class="hero-mark-glyph"><Fragment set:html={markSvg(92)} /></span><span class="hero-mark-name">EnNunG</span>
+    <h1 class="hero-mark" id="hero-h">
+      <span class="sr-only">EnNunG</span>
+      <Logo variant="wordmark" size={120} labelled={false} class="hero-logo" />
     </h1>
-    <p class="hero-tag">Talk to your Mac.</p>
+    <p class="hero-tag">Hold a key and tell your Mac what to do.</p>
     <p class="hero-sub">
-      Hold Right ⌥ and say what you want done.
-      <span class="hero-sub-2">It runs on your Mac, and asks before anything risky.</span>
+      EnNunG listens while you hold Right Option, works out the steps and does them in your apps.
+      Anything that sends, deletes or runs a command waits for your OK, and none of it needs the internet.
     </p>
     <div class="hero-ctas">
       <button class="hb hb-primary" type="button" data-copy={INSTALL} title={INSTALL}>
-        <span data-copy-label>Install with uv</span>
+        <span data-copy-label>Copy install command</span>
       </button>
-      <a class="hb hb-ghost" href="#video"><span class="hb-play" aria-hidden="true"></span>Watch the 40 s demo</a>
+      <a class="hb hb-ghost" href="#video"><span class="hb-play" aria-hidden="true"></span>See it work (40 s)</a>
     </div>
-    <p class="hero-small mono"><span lang="ta">என்னுங்க</span> · en-nun-ga · a respectful “Hey” in Kongu Tamil</p>
+    <p class="hero-small">
+      Free and open source <span class="dot" aria-hidden="true">·</span> Apple silicon Macs
+      <span class="dot" aria-hidden="true">·</span>
+      <span class="hero-name"><span lang="ta">என்னுங்க</span> (en-nun-ga) is how people in Kongu Nadu say a polite “hey”.</span>
+    </p>
   </div>
   <p class="sr-only" aria-live="polite" data-live></p>
-</header>
+</section>
 
 <script>
   import { initHero } from "../scripts/hero";
@@ -78,7 +75,7 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
 <style is:global>
   .hero {
     position: relative;
-    min-height: clamp(760px, 100svh, 1000px);
+    min-height: clamp(700px, calc(100svh - 52px), 960px);
     display: grid;
     grid-template-rows: 1fr auto;
     grid-template-columns: minmax(0, 1fr);
@@ -86,25 +83,6 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
     isolation: isolate;
     background: var(--ink);
   }
-
-  /* Nav */
-  .hero-nav {
-    position: absolute; z-index: 5; inset: 0 0 auto 0;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: var(--s4) var(--s12);
-  }
-  .hero-brand {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-weight: 600; font-size: 15px; text-decoration: none; color: var(--text);
-  }
-  .hero-links { display: flex; align-items: center; gap: 28px; font-size: 14px; }
-  .hero-links a { text-decoration: none; color: var(--text-2); transition: color .2s; }
-  .hero-links a:hover { color: var(--text); }
-  .hero-links .hero-pill {
-    margin-left: var(--s1); padding: 7px 14px; border-radius: 999px;
-    background: var(--text); color: var(--ink); font-weight: 600;
-  }
-  .hero-links .hero-pill:hover { color: var(--ink); background: var(--ember-soft); }
 
   /* The close-up of the screen's top edge */
   .hero-scene {
@@ -154,7 +132,7 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
   .hero-menubar b { color: var(--text-2); font-weight: 600; }
 
   /* The capsule, grown out of the notch */
-  .cap {
+  .hcap {
     --w: 300px;
     position: absolute; top: 0; left: 50%;
     width: var(--w); margin-left: calc(var(--w) / -2);
@@ -172,132 +150,139 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
       border-radius var(--spring-time) var(--spring),
       box-shadow .5s ease;
   }
-  .cap:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
-  .cap:not([data-state="rest"]) {
+  .hcap:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+  .hcap:not([data-state="rest"]) {
     --w: 640px;
     border-radius: 0 0 var(--cap-r) var(--cap-r);
     box-shadow: 0 30px 80px color-mix(in srgb, var(--glow) 20%, transparent);
   }
-  .cap[data-state="rest"]:hover { --w: 316px; }
-  .cap-wing {
+  .hcap[data-state="rest"]:hover { --w: 316px; }
+  .hcap-wing {
     position: absolute; top: 0; height: var(--notch-h);
     display: flex; align-items: center;
     font-size: 13px; font-weight: 600; white-space: nowrap;
     transition: top var(--spring-time) var(--spring), left var(--spring-time) var(--spring), right var(--spring-time) var(--spring);
   }
-  .cap-left { left: 18px; color: var(--ember); }
-  .cap-right { right: 18px; color: var(--text-2); }
-  .cap[data-state="rest"] .cap-right { color: var(--text-3); font-weight: 500; }
-  .cap[data-state="rest"]:hover .cap-right { color: var(--text-2); }
-  .cap:not([data-state="rest"]) .cap-left { left: 26px; top: 6px; }
-  .cap:not([data-state="rest"]) .cap-right { right: 26px; top: 6px; }
-  .cap-glyph { display: block; }
-  .cap[data-state="listening"] .cap-glyph { animation: cap-breathe 1.6s ease-in-out infinite; }
-  @keyframes cap-breathe { 50% { opacity: .55; } }
+  .hcap-left { left: 18px; color: var(--ember); }
+  .hcap-right { right: 18px; color: var(--text-2); }
+  .hcap[data-state="rest"] .hcap-right { color: var(--text-3); font-weight: 500; }
+  .hcap[data-state="rest"]:hover .hcap-right { color: var(--text-2); }
+  .hcap:not([data-state="rest"]) .hcap-left { left: 26px; top: 6px; }
+  .hcap:not([data-state="rest"]) .hcap-right { right: 26px; top: 6px; }
+  .hcap-glyph { display: block; }
+  .hcap[data-state="listening"] .hcap-glyph { animation: hcap-breathe 1.6s ease-in-out infinite; }
+  @keyframes hcap-breathe { 50% { opacity: .55; } }
 
-  .cap-body {
+  .hcap-body {
     display: grid; grid-template-rows: 0fr;
     transition: grid-template-rows var(--spring-time) var(--spring);
   }
-  .cap:not([data-state="rest"]) .cap-body { grid-template-rows: 1fr; }
-  .cap-inner { overflow: hidden; min-height: 0; }
-  .cap:not([data-state="rest"]) .cap-inner { padding: 54px 40px 26px; }
-  .cap-inner > * { opacity: 0; transition: opacity .25s ease; }
-  .cap:not([data-state="rest"]) .cap-inner > * { opacity: 1; transition-delay: .08s; }
+  .hcap:not([data-state="rest"]) .hcap-body { grid-template-rows: 1fr; }
+  .hcap-inner { overflow: hidden; min-height: 0; }
+  .hcap:not([data-state="rest"]) .hcap-inner { padding: 54px 40px 26px; }
+  .hcap-inner > * { opacity: 0; transition: opacity .25s ease; }
+  .hcap:not([data-state="rest"]) .hcap-inner > * { opacity: 1; transition-delay: .08s; }
 
   /* Words UI */
-  .cap-said {
+  .hcap-said {
     margin: 0; min-height: 2.7em;
     font-size: 30px; line-height: 1.35; letter-spacing: -0.01em;
     text-align: center; text-wrap: balance;
   }
-  .cap-said .w { color: var(--text-4); transition: color .18s ease; }
-  .cap-said .w.h { color: var(--text); }
-  .cap-said .w.now {
+  .hcap-said .w { color: var(--text-4); transition: color .18s ease; }
+  .hcap-said .w.h { color: var(--text); }
+  .hcap-said .w.now {
     color: var(--ember-ink); background: var(--ember-soft);
     border-radius: 7px; padding: 0 .18em; margin: 0 -.18em;
     box-decoration-break: clone; -webkit-box-decoration-break: clone;
   }
-  .cap-said .miss.struck .w {
+  .hcap-said .miss.struck .w {
     color: var(--text-3); text-decoration: line-through;
     text-decoration-color: var(--l4); text-decoration-thickness: 2px;
   }
-  .cap-said .fix {
+  .hcap-said .fix {
     color: var(--ember); display: inline-block;
-    animation: cap-fix .5s var(--spring) both;
+    animation: hcap-fix .5s var(--spring) both;
   }
-  @keyframes cap-fix { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes hcap-fix { from { opacity: 0; transform: translateY(6px); } }
 
-  .cap-wave {
+  .hcap-wave {
     display: flex; gap: 4px; justify-content: center; align-items: center;
     height: 24px; margin-top: 16px;
   }
-  .cap-wave i {
+  .hcap-wave i {
     width: 4px; height: 22px; border-radius: 2px; background: var(--ember);
     transform: scaleY(.18); transform-origin: 50% 50%;
     transition: transform .25s ease;
   }
-  .cap[data-state="listening"] .cap-wave i {
-    animation: cap-bar calc(.55s + mod(var(--i) * 97ms, .5s)) ease-in-out calc(var(--i) * -83ms) infinite alternate;
+  .hcap[data-state="listening"] .hcap-wave i {
+    animation: hcap-bar calc(.55s + mod(var(--i) * 97ms, .5s)) ease-in-out calc(var(--i) * -83ms) infinite alternate;
   }
-  @keyframes cap-bar { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
-  .cap[data-state="understanding"] .cap-wave i {
-    animation: cap-think 1s ease-in-out calc(var(--i) * 45ms) infinite;
+  @keyframes hcap-bar { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+  .hcap[data-state="understanding"] .hcap-wave i {
+    animation: hcap-think 1s ease-in-out calc(var(--i) * 45ms) infinite;
   }
-  @keyframes cap-think { 0%, 100% { transform: scaleY(.18); } 30% { transform: scaleY(.55); } }
-  .cap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .cap-wave { display: none; }
+  @keyframes hcap-think { 0%, 100% { transform: scaleY(.18); } 30% { transform: scaleY(.55); } }
+  .hcap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .hcap-wave { display: none; }
 
-  .cap-result { display: none; margin-top: 18px; text-align: left; }
-  .cap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .cap-result {
-    display: block; animation: cap-in .35s ease both;
+  .hcap-result { display: none; margin-top: 18px; text-align: left; }
+  /* Once there is a plan to show, the words step down so the panel stays in the scene. */
+  .hcap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .hcap-said {
+    font-size: 22px; min-height: 0;
   }
-  @keyframes cap-in { from { opacity: 0; transform: translateY(4px); } }
-  .cap-plan {
+  .hcap:is([data-state="waiting"], [data-state="critical"]) .hcap-inner { padding-top: 46px; padding-bottom: 20px; }
+  .hcap:is([data-state="waiting"], [data-state="critical"], [data-state="acting"], [data-state="done"], [data-state="cancelled"]) .hcap-result {
+    display: block; animation: hcap-in .35s ease both;
+  }
+  @keyframes hcap-in { from { opacity: 0; transform: translateY(4px); } }
+  .hcap-plan {
     list-style: none; margin: 0; padding: 12px 14px;
     background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px;
     font-size: 14px; line-height: 1.7; color: var(--text-2);
   }
-  .cap-plan li { display: flex; align-items: center; gap: 10px; }
-  .cap-plan .lv { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
-  .cap-plan .tool { color: var(--text); }
-  .cap-plan .sep { color: var(--text-4); }
-  .cap-plan .dec { margin-left: auto; color: var(--text-3); }
-  .cap-plan .dec.asks { color: var(--l3); }
-  .cap-plan .dec.hold { color: var(--l4); }
-  .cap-preview { margin-top: 10px; padding: 12px 14px; border-radius: 14px;
+  .hcap-plan li { display: flex; align-items: center; gap: 10px; }
+  .hcap-plan .lv { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+  .hcap-plan .tool { color: var(--text); }
+  .hcap-plan .sep { color: var(--text-4); }
+  .hcap-plan .dec { margin-left: auto; color: var(--text-3); }
+  .hcap-plan .dec.asks { color: var(--l3); }
+  .hcap-plan .dec.hold { color: var(--l4); }
+  .hcap-ms { margin: 8px 4px 0; font-size: 12px; color: var(--text-3); }
+  .hcap-ms:empty { display: none; }
+  .hcap-preview { margin-top: 10px; padding: 12px 14px; border-radius: 14px;
     background: var(--ink-2); border: 1px solid var(--line);
     font-size: 14px; line-height: 1.6; color: var(--text); }
-  .cap-preview:empty { display: none; }
-  .cap-preview p { margin: 0; }
-  .cap-preview p + p { color: var(--text-3); }
-  .cap:not([data-state="waiting"]) .cap-preview { display: none; }
-  .cap-line {
+  .hcap-preview:empty { display: none; }
+  .hcap-preview p { margin: 0; }
+  .hcap-preview p + p { color: var(--text-3); }
+  .hcap:not([data-state="waiting"], [data-state="critical"]) .hcap-preview { display: none; }
+  .hcap-line {
     margin: 14px 2px 0; font-size: 17px; line-height: 1.4; color: var(--text);
     display: flex; align-items: center; gap: 10px;
   }
-  .cap-line:empty { display: none; }
-  .cap-line .ok { color: var(--l1); }
-  .cap-line .no { color: var(--text-3); }
-  .cap-hint {
+  .hcap-line:empty { display: none; }
+  .hcap-line .ok { color: var(--l1); }
+  .hcap-line .no { color: var(--text-3); }
+  .hcap-hint {
     margin: 10px 2px 0; font-size: 13px; color: var(--text-3);
     display: flex; align-items: center; gap: 10px;
   }
-  .cap-hint:empty { display: none; }
-  .cap-hint kbd {
+  .hcap-hint:empty { display: none; }
+  .hcap-hint kbd {
     font: inherit; color: var(--text); padding: 2px 7px; border-radius: 6px;
     background: var(--ink-3); border: 1px solid var(--line-2);
   }
-  .cap-hint kbd.approve { color: var(--text); background: var(--approve); border-color: transparent; }
-  .cap-ring { width: 22px; height: 22px; transform: rotate(-90deg); flex: none; }
-  .cap-ring circle { fill: none; stroke-width: 3; }
-  .cap-ring .bg { stroke: var(--line-2); }
-  .cap-ring .fg {
+  .hcap-hint kbd.approve { color: var(--text); background: var(--approve); border-color: transparent; }
+  .hcap-ring { width: 22px; height: 22px; transform: rotate(-90deg); flex: none; }
+  .hcap-ring circle { fill: none; stroke-width: 3; }
+  .hcap-ring .bg { stroke: var(--line-2); }
+  .hcap-ring .fg {
     stroke: var(--l4); stroke-linecap: round;
     stroke-dasharray: 56.55; stroke-dashoffset: 56.55;
     transition: stroke-dashoffset .2s ease;
   }
-  .cap.holding .cap-ring .fg { stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
-  .cap[data-frozen-ring] .cap-ring .fg { stroke-dashoffset: 22; }
+  .hcap.holding .hcap-ring .fg { stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+  .hcap[data-frozen-ring] .hcap-ring .fg { stroke-dashoffset: 22; }
 
   /* Copy */
   .hero-copy {
@@ -305,17 +290,11 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
     padding: 0 var(--s5) clamp(40px, 6svh, 72px);
     margin-top: -36px;
   }
-  /* The wordmark: the ember glyph and the name, set like a product launch. */
-  .hero-mark {
-    margin: 0; display: inline-flex; align-items: center; gap: .2em;
-    font: 800 clamp(72px, min(10.4vw, 16.4svh), 148px)/.92 var(--font-display);
-    letter-spacing: -0.05em; color: rgb(255 255 255);
-  }
-  .hero-mark-name { padding-right: .04em; }
-  .hero-mark-glyph { display: flex; color: var(--ember); }
-  .hero-mark-glyph svg {
-    width: auto; height: .62em; stroke-width: 1.75; overflow: visible;
-    filter: drop-shadow(0 0 .16em color-mix(in srgb, var(--glow) 32%, transparent));
+  /* The wordmark (logo A1), drawn in ember with a little of the screen's glow. */
+  .hero-mark { margin: 0; display: flex; justify-content: center; color: var(--ember); }
+  .hero-logo {
+    width: auto; height: clamp(64px, min(8.4vw, 13svh), 120px); overflow: visible;
+    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--glow) 30%, transparent));
   }
   .hero-tag {
     margin: clamp(10px, 1.6svh, 18px) 0 0;
@@ -326,7 +305,6 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
     margin: clamp(10px, 1.6svh, 16px) auto 0; max-width: 40rem; font-size: 19px; line-height: 1.45;
     color: var(--text-2);
   }
-  .hero-sub-2 { display: block; }
   .hero-ctas { margin-top: clamp(18px, 2.8svh, 28px); display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .hb {
     display: inline-flex; align-items: center; gap: 10px;
@@ -344,45 +322,45 @@ const bars = Array.from({ length: 22 }, (_, i) => i);
     width: 0; height: 0; border-style: solid; border-width: 5.5px 0 5.5px 9px;
     border-color: transparent transparent transparent currentColor;
   }
-  .hero-small { margin: clamp(14px, 2svh, 20px) 0 0; font-size: 13px; color: var(--text-3); }
+  .hero-small { margin: clamp(14px, 2svh, 20px) auto 0; max-width: 46rem; font-size: 13.5px; line-height: 1.6; color: var(--text-3); text-wrap: balance; }
+  .hero-small .dot { margin: 0 .4em; color: var(--text-4); }
+  .hero-name { white-space: nowrap; }
   .hero-small [lang="ta"] { font-family: "Tamil Sangam MN", "Tamil MN", var(--font); color: var(--text-2); }
 
   /* Narrow screens */
   @media (max-width: 760px) {
     .hero { min-height: clamp(700px, 100svh, 900px); }
-    .hero-nav { padding: var(--s3) var(--s5); }
-    .hero-links a:not(.hero-pill) { display: none; }
     .hero-scene {
       min-height: 420px;
       -webkit-mask-image: linear-gradient(#000 78%, transparent 100%);
       mask-image: linear-gradient(#000 78%, transparent 100%);
     }
-    .hero-screen { top: 64px; transform: rotateX(12deg) rotateZ(-3deg); }
+    .hero-screen { top: 24px; transform: rotateX(12deg) rotateZ(-3deg); }
     .hero-menubar { display: none; }
-    .cap, .cap[data-state="rest"]:hover { --w: 228px; }
-    .cap:not([data-state="rest"]) { --w: min(360px, calc(100vw - 24px)); border-radius: 0 0 26px 26px; }
-    .cap:not([data-state="rest"]) .cap-inner { padding: 44px 20px 20px; }
-    .cap:not([data-state="rest"]) .cap-left { left: 18px; top: 4px; }
-    .cap:not([data-state="rest"]) .cap-right { right: 18px; top: 4px; }
-    .cap-said { font-size: 18px; }
-    .cap-wave { height: 18px; margin-top: 12px; }
-    .cap-wave i { height: 16px; width: 3px; }
-    .cap-plan { font-size: 12px; padding: 10px 12px; }
-    .cap-line { font-size: 15px; }
+    .hcap, .hcap[data-state="rest"]:hover { --w: 228px; }
+    .hcap:not([data-state="rest"]) { --w: min(360px, calc(100vw - 24px)); border-radius: 0 0 26px 26px; }
+    .hcap:not([data-state="rest"]) .hcap-inner { padding: 44px 20px 20px; }
+    .hcap:not([data-state="rest"]) .hcap-left { left: 18px; top: 4px; }
+    .hcap:not([data-state="rest"]) .hcap-right { right: 18px; top: 4px; }
+    .hcap-said { font-size: 18px; }
+    .hcap-wave { height: 18px; margin-top: 12px; }
+    .hcap-wave i { height: 16px; width: 3px; }
+    .hcap-plan { font-size: 12px; padding: 10px 12px; }
+    .hcap-line { font-size: 15px; }
     .hero-copy { padding-bottom: 56px; }
     .hero-copy { margin-top: -24px; }
-    .hero-mark { font-size: clamp(54px, 16.5vw, 72px); }
+    .hero-logo { height: clamp(44px, 13vw, 64px); }
     .hero-tag { font-size: 24px; }
     .hero-sub { font-size: 17px; }
+    .hero-name { white-space: normal; }
     .hero-small { font-size: 11.5px; text-wrap: balance; }
-    .cap-preview { font-size: 12px; padding: 10px 12px; }
-    .hero-sub-2 { display: inline; }
+    .hcap-preview { font-size: 12px; padding: 10px 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cap[data-state="listening"] .cap-wave i,
-    .cap[data-state="understanding"] .cap-wave i { animation: none; transform: scaleY(.5); }
-    .cap[data-state="listening"] .cap-glyph { animation: none; }
-    .cap-said .fix, .cap-result { animation: none !important; }
+    .hcap[data-state="listening"] .hcap-wave i,
+    .hcap[data-state="understanding"] .hcap-wave i { animation: none; transform: scaleY(.5); }
+    .hcap[data-state="listening"] .hcap-glyph { animation: none; }
+    .hcap-said .fix, .hcap-result { animation: none !important; }
   }
 </style>

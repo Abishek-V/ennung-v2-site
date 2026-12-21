@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import Video from "../components/Video.astro";
 import Elements from "../components/Elements.astro";
@@ -12,17 +13,20 @@ import Faq from "../components/Faq.astro";
 import Footer from "../components/Footer.astro";
 ---
 <Base
-  title="EnNunG · Talk to your Mac"
-  description="Hold a key and talk to your Mac. EnNunG runs on your Mac, asks before anything risky and works with Wi-Fi off. Free and open source."
+  title="EnNunG · Hold a key and tell your Mac what to do"
+  description="EnNunG listens while you hold Right Option, works out the steps and does them in your apps. Anything that sends, deletes or runs a command waits for your OK, and none of it needs the internet. Free and open source."
 >
-  <Hero />
-  <Video />
-  <Elements />
-  <Moments />
-  <Disks />
-  <Safety />
-  <Install />
-  <Compare />
-  <Faq />
+  <Header />
+  <main>
+    <Hero />
+    <Video />
+    <Elements />
+    <Moments />
+    <Disks />
+    <Safety />
+    <Install />
+    <Compare />
+    <Faq />
+  </main>
   <Footer />
 </Base>

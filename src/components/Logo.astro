@@ -1,0 +1,29 @@
+---
+/**
+ * EnNunG logo A1, inlined so it takes the text colour (currentColor).
+ * variant: "wordmark" (the name), "lockup" (glyph + name, one path), "glyph" (capsule + N).
+ * size: height in px (width follows the drawing).
+ */
+import wordmark from "../assets/brand/ennung-wordmark.svg?raw";
+import lockup from "../assets/brand/ennung-lockup-horizontal.svg?raw";
+import glyph from "../assets/brand/ennung-glyph.svg?raw";
+
+interface Props {
+  variant?: "wordmark" | "lockup" | "glyph";
+  size?: number;
+  class?: string;
+  /** Leave the svg's own "EnNunG" label on (true) or hide it when the text is said elsewhere. */
+  labelled?: boolean;
+}
+const { variant = "wordmark", size = 24, class: className = "", labelled = true } = Astro.props;
+const src = { wordmark, lockup, glyph }[variant];
+const vb = src.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 100 40";
+const [, , w, h] = vb.split(/\s+/).map(Number);
+const width = Math.round((size * w) / h * 10) / 10;
+const inner = src.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<title>[\s\S]*?<\/title>/, "");
+---
+{labelled ? (
+  <svg class={`logo logo-${variant} ${className}`} viewBox={vb} width={width} height={size} role="img" aria-label="EnNunG" set:html={inner} />
+) : (
+  <svg class={`logo logo-${variant} ${className}`} viewBox={vb} width={width} height={size} aria-hidden="true" focusable="false" set:html={inner} />
+)}

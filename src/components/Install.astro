@@ -1,14 +1,15 @@
 ---
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
 const cmds = [
-  { cmd: "uv tool install git+https://github.com/Abishek-V/ennung-dev", note: "install" },
-  { cmd: "ennung doctor", note: "check permissions and models" },
+  { cmd: "uv tool install git+https://github.com/Abishek-V/ennung-dev", note: "installs the ennung command" },
+  { cmd: "ennung doctor", note: "checks permissions and models" },
   { cmd: "ennung run", note: "hold Right ⌥ and talk" },
 ];
-const reqs = ["Apple silicon", "macOS 14 or later", "16 GB memory", "10 GB free"];
 ---
 <section class="section install" id="install">
-  <h2>Install</h2>
-  <p class="line">Three commands. The models download once, on the first run.</p>
+  <SectionHead icon="terminal">Install</SectionHead>
+  <p class="line">You need an Apple silicon Mac and uv. The speech and planning models download the first time it runs, so keep about 10 GB free.</p>
 
   <div class="term">
     <div class="t-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">Terminal</span></div>
@@ -22,8 +23,7 @@ const reqs = ["Apple silicon", "macOS 14 or later", "16 GB memory", "10 GB free"
     </ol>
   </div>
 
-  <ul class="reqs">{reqs.map((r) => <li>{r}</li>)}</ul>
-  <p class="perm">macOS asks once for Microphone, Accessibility, Input Monitoring, Automation and Calendars. Never Full Disk Access.</p>
+  <p class="perm"><Icon name="lock" size={20} class="perm-i" /><span>macOS will ask for the microphone, Accessibility, Input Monitoring, Automation and Calendars. EnNunG never asks for Full Disk Access.</span></p>
 </section>
 
 <script>
@@ -61,9 +61,8 @@ const reqs = ["Apple silicon", "macOS 14 or later", "16 GB memory", "10 GB free"
   .copy:hover{color:var(--text);background:var(--ink-3)}
   .copy:active{transform:scale(.95)}
   .copy.done{background:var(--ember);border-color:var(--ember);color:var(--ember-ink)}
-  .reqs{list-style:none;margin:var(--s6) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
-  .reqs li{padding:7px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--ink-1);font-size:14px;color:var(--text)}
-  .perm{margin:var(--s5) 0 0;max-width:44rem;font-size:15px;color:var(--text-2)}
+  .perm{display:flex;gap:var(--s3);align-items:flex-start;margin:var(--s6) 0 0;max-width:46rem;font-size:16px;line-height:1.5;color:var(--text-2)}
+  .perm :global(.perm-i){flex:none;color:var(--ember);margin-top:1px}
   @media (max-width:640px){
     .t-lines li{flex-wrap:wrap;padding:var(--s3) var(--s4)}
     code{font-size:13px;white-space:normal;word-break:break-all}
