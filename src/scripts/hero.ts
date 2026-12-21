@@ -1,7 +1,7 @@
 /**
  * Hero: the notch capsule you can talk to. Hold Right Option (or press and hold the capsule) and
  * the words reveal one by one with the highlight moving word to word; release and it plans,
- * checks the level and runs or asks. Each press cycles through four real commands.
+ * checks the level and runs or asks. Each press cycles through the real commands in COPY.md.
  * `?state=listening|heard|waiting|result|critical` freezes one state for screenshots.
  */
 
@@ -14,6 +14,7 @@ interface Command {
   steps: Step[];
   kind: "runs" | "asks" | "critical";
   question?: string;
+  preview?: string[];
   done: string;
 }
 type State =
@@ -25,31 +26,42 @@ const WORD_MS = 270;
 
 const COMMANDS: Command[] = [
   {
-    said: "move the pdf Adnan sent yesterday to my Archive folder",
-    steps: [{ tool: "finder.move", level: 2, decision: "asks" }],
+    said: "put the q3 deck on the left and my notes on the right",
+    steps: [
+      { tool: "finder.open", level: 0, decision: "runs" },
+      { tool: "window.tile", level: 1, decision: "runs" },
+      { tool: "window.tile", level: 1, decision: "runs" },
+    ],
+    kind: "runs",
+    done: "Q3 Review.key on the left, Notes on the right.",
+  },
+  {
+    said: "reply to priya and say thursday at four works for me",
+    steps: [{ tool: "gmail.reply", level: 1, decision: "runs" }],
+    kind: "runs",
+    done: "Reply drafted in Gmail. Nothing was sent.",
+  },
+  {
+    said: "tidy my desktop by file type",
+    steps: [{ tool: "finder.tidy", level: 2, decision: "asks" }],
     kind: "asks",
-    question: "Move “Q3 invoice.pdf” to Archive?",
-    done: "Moved “Q3 invoice.pdf” to Archive. Undo is in the menu.",
+    question: "Sort 14 files into 4 folders?",
+    preview: ["Screenshots 8 · PDFs 3 · Images 2 · Other 1", "Undo file saved"],
+    done: "Sorted 14 files into 4 folders. Undo is in the menu.",
   },
   {
-    said: "in Chrome open make my drip",
-    miss: { start: 3, len: 3, to: "MakeMyTrip" },
-    steps: [{ tool: "browser.open_url", level: 1, decision: "runs" }],
-    kind: "runs",
-    done: "Opened makemytrip.com in Chrome.",
-  },
-  {
-    said: "draft a mail to Sharon with a two day Chennai itinerary",
-    steps: [{ tool: "gmail.compose", level: 1, decision: "runs" }],
-    kind: "runs",
-    done: "Draft saved in Gmail. Nothing was sent.",
-  },
-  {
-    said: "run rm -rf build in the sandbox",
+    said: "delete node_modules in the sandbox with rm -rf",
     steps: [{ tool: "terminal.run", level: 4, decision: "hold" }],
     kind: "critical",
     question: "Voice can't approve this. Hold ⏎ for a second.",
-    done: "Ran in ~/EnNunG-Sandbox. build/ is gone.",
+    done: "Ran in ~/EnNunG-Sandbox. node_modules is gone.",
+  },
+  {
+    said: "open the nodes called grocery list",
+    miss: { start: 2, len: 1, to: "Notes" },
+    steps: [{ tool: "notes.open", level: 0, decision: "runs" }],
+    kind: "runs",
+    done: "Opened “Grocery list” in Notes.",
   },
 ];
 
@@ -76,6 +88,7 @@ export function initHero(): void {
   const word = hero.querySelector<HTMLElement>("[data-word]")!;
   const said = hero.querySelector<HTMLElement>("[data-said]")!;
   const plan = hero.querySelector<HTMLElement>("[data-plan]")!;
+  const preview = hero.querySelector<HTMLElement>("[data-preview]")!;
   const line = hero.querySelector<HTMLElement>("[data-line]")!;
   const hint = hero.querySelector<HTMLElement>("[data-hint]")!;
   const live = hero.querySelector<HTMLElement>("[data-live]")!;
@@ -163,6 +176,7 @@ export function initHero(): void {
 
   function showWaiting() {
     renderPlan();
+    preview.innerHTML = (cmd.preview ?? []).map((p) => `<p>${esc(p)}</p>`).join("");
     if (cmd.kind === "critical") {
       setState("critical");
       line.innerHTML = `${ring}<span>${esc(cmd.question!)}</span>`;
@@ -261,6 +275,7 @@ export function initHero(): void {
     heard = 0;
     renderWords();
     plan.innerHTML = "";
+    preview.innerHTML = "";
     line.innerHTML = "";
     hint.innerHTML = "";
     setState("listening");
@@ -378,6 +393,7 @@ export function initHero(): void {
 
   function freeze(name: string) {
     hero.querySelectorAll<HTMLElement>(".cap, .cap *").forEach((el) => (el.style.transition = "none"));
+    hero.querySelector<HTMLElement>(".cap-result")!.style.animation = "none";
     const pick = (i: number) => {
       cmd = COMMANDS[i];
       renderWords();
@@ -385,18 +401,17 @@ export function initHero(): void {
     if (name === "listening") {
       pick(0);
       setState("listening");
-      paintWords(5, true);
+      paintWords(6, true);
     } else if (name === "heard") {
-      pick(1);
+      pick(0);
       setState("heard");
       paintWords(99, false);
-      strikeMiss();
     } else if (name === "waiting") {
-      pick(0);
+      pick(2);
       paintWords(99, false);
       showWaiting();
     } else if (name === "result") {
-      pick(2);
+      pick(0);
       paintWords(99, false);
       renderPlan();
       setState("done");

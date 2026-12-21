@@ -1,5 +1,5 @@
 // "Load an app": pick a disk, open its shutter, drop it in the notch slot.
-interface DiskData { id: string; name: string; try: string; done: string }
+interface DiskData { id: string; name: string; try: string; done: string; lv: number; ask: boolean }
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] ?? c);
 
@@ -62,14 +62,15 @@ export function initDisks(): void {
     led.classList.add("on");
     const present = rig!.classList.contains("present");
     const ws = d.try.split(" ");
-    const head = `${esc(d.name)} loaded · try: `;
+    const head = `${esc(d.name)} loaded · `;
     const step = (i: number) => say(head + ws.map((w, j) =>
       j < i ? esc(w) : j === i ? `<span class="cur">${esc(w)}</span>` : `<span class="todo">${esc(w)}</span>`).join(" "));
     const t = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, reduce ? 0 : ms));
     step(0);
     ws.forEach((_, i) => t(() => step(i), 500 + i * 260));
-    t(() => say(present
+    t(() => say(present && d.lv > 0
       ? `<span class="dim">✕ Blocked in Present mode · looks only</span>`
+      : d.ask ? `<span class="ask"><b>▶</b> ${esc(d.done.replace(/^▶\s*/, ""))}</span>`
       : `<span class="ok">${esc(d.done)}</span>`), 700 + ws.length * 260);
     t(() => { el.classList.remove("inserted"); select(null); }, 900);
   }
@@ -170,6 +171,6 @@ export function initDisks(): void {
     led.classList.add("on");
     const ws = d.try.split(" ");
     const k = Math.min(2, ws.length - 1);
-    say(`${esc(d.name)} loaded · try: ` + ws.map((w, j) => j < k ? esc(w) : j === k ? `<span class="cur">${esc(w)}</span>` : `<span class="todo">${esc(w)}</span>`).join(" "));
+    say(`${esc(d.name)} loaded · ` + ws.map((w, j) => j < k ? esc(w) : j === k ? `<span class="cur">${esc(w)}</span>` : `<span class="todo">${esc(w)}</span>`).join(" "));
   }
 }

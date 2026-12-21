@@ -54,7 +54,8 @@ function setup(root: HTMLElement): void {
     schedule();
   }
 
-  const playing = () => inView && !reduce && !hasVideo;
+  const frozen = new URLSearchParams(location.search).has("scene");
+  const playing = () => inView && !reduce && !hasVideo && !frozen;
 
   function schedule(): void {
     clearTimeout(timer);
@@ -110,7 +111,10 @@ function setup(root: HTMLElement): void {
     { threshold: 0.35 },
   ).observe(frame);
 
-  show(0, false);
+  // `?scene=N` (1-based) opens on one moment, for screenshots.
+  if (frozen) root.dataset.frozen = "";
+  const pinned = Number(new URLSearchParams(location.search).get("scene"));
+  show(pinned >= 1 && pinned <= items.length ? pinned - 1 : 0, false);
 }
 
 document.querySelectorAll<HTMLElement>("[data-video]").forEach(setup);

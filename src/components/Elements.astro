@@ -1,0 +1,281 @@
+---
+// "Meet the capsule": the app's real elements in the Ember look. The capsule in every state,
+// the menu-bar glyph and its menu, and the mark itself.
+const glyphPaths = '<rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/>';
+const glyph = (w: number, cls = "g") =>
+  `<svg class="${cls}" viewBox="0 0 20 12" width="${w}" height="${(w * 0.6).toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphPaths}</svg>`;
+const ic = (d: string, color: string) =>
+  `<svg class="ic" style="color:${color}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const check = ic('<path d="M5 12.5l4.5 4.5L19 7"/>', "var(--l1)");
+const cross = ic('<path d="M6 6l12 12M18 6L6 18"/>', "var(--text-2)");
+const pencil = ic('<path d="M4 20l1.2-4.2L16.5 4.5a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.5 6.5l3 3"/>', "var(--l2)");
+
+const states = [
+  { id: "rest", name: "Rest", word: "Hold ⌥", w: 313 },
+  { id: "listening", name: "Listening", word: "Listening", w: 640 },
+  { id: "heard", name: "Heard", word: "Heard", w: 640 },
+  { id: "understanding", name: "Understanding", word: "Understanding", w: 600 },
+  { id: "waiting", name: "Waiting", word: "Waiting for you", w: 560 },
+  { id: "acting", name: "Acting", word: "Acting", w: 470 },
+  { id: "done", name: "Done", word: "Done", w: 540 },
+  { id: "blocked", name: "Blocked", word: "Blocked", w: 470 },
+];
+const said = "put the q3 deck on the left and my notes on the right".split(" ");
+const cur = 9;
+const saidHtml = said.map((w, i) => `<span class="${i < cur ? "h" : i === cur ? "now" : "up"}">${w}</span>`).join(" ");
+const bars = Array.from({ length: 25 }, (_, i) => {
+  const env = Math.sin((Math.PI * (i + 0.5)) / 25);
+  return Math.max(4, Math.round(26 * env * (0.45 + 0.55 * Math.abs(Math.sin(i * 2.3)))));
+});
+const modes = [["easy", "Easy"], ["balanced", "Balanced"], ["deep", "Deep work"], ["present", "Present"]];
+const barStates = [["idle", "Idle"], ["listening", "Listening"], ["working", "Working"], ["waiting", "Waiting"], ["blocked", "Blocked"], ["off", "Off"]];
+const mbGlyph = () => `${glyph(20)}<span class="mbdot"></span><span class="mbpause"><i></i><i></i></span>`;
+---
+<section class="section el" id="capsule" aria-labelledby="capsule-h" data-elements>
+  <h2 id="capsule-h">Meet the capsule</h2>
+  <p class="line">It lives in the notch. It shows what it heard, what it will do, and waits when it should.</p>
+
+  <div class="stage" data-stage>
+    <div class="cap" data-cap data-state="listening" style="--w:640px">
+      <div class="wings">
+        <span class="wing-g" set:html={glyph(20)} />
+        <span class="word" data-word aria-live="polite">Listening</span>
+      </div>
+
+      <div class="v" data-v="rest" style="--w:313px"></div>
+
+      <div class="v" data-v="listening" style="--w:640px">
+        <p class="words" data-said set:html={saidHtml} />
+        <div class="wave" aria-hidden="true">{bars.map((h, i) => <i style={`--bh:${h}px;--d:${(i * 0.137) % 0.9}s`} />)}</div>
+      </div>
+
+      <div class="v" data-v="heard" style="--w:640px">
+        <p class="words"><span class="h">open the</span> <s>nodes</s><span class="arrow" aria-hidden="true">→</span><span class="fix">Notes</span> <span class="h">called grocery list</span></p>
+        <div class="wave rest" aria-hidden="true">{bars.map(() => <i />)}</div>
+      </div>
+
+      <div class="v" data-v="understanding" style="--w:600px">
+        <p class="words dim">put the q3 deck on the left and my notes on the right</p>
+        <div class="breath" aria-hidden="true"><i></i></div>
+      </div>
+
+      <div class="v pv" data-v="waiting" style="--w:560px">
+        <div class="q"><h3>Sort 14 files into 4 folders?</h3><span class="chip"><span class="d"></span>Balanced</span></div>
+        <div class="stepr"><span class="n">1</span><span class="si" set:html={pencil} /><code>finder.tidy</code><span class="lv">2 Edit</span></div>
+        <div class="preview"><b>Screenshots 8 · PDFs 3 · Images 2 · Other 1</b><br />Undo file saved</div>
+        <div class="actions" aria-hidden="true"><span class="btn">Cancel <kbd>esc</kbd></span><span class="btn primary">Approve <kbd>⏎</kbd></span></div>
+        <div class="timer"><i></i></div>
+      </div>
+
+      <div class="v" data-v="acting" style="--w:470px">
+        <p class="line1"><span class="muted">Step 2 of 3 ·</span> Tile Notes to the right</p>
+        <div class="steps-bar" aria-hidden="true"><i class="on"></i><i class="half"></i><i></i></div>
+      </div>
+
+      <div class="v" data-v="done" style="--w:540px">
+        <p class="line1"><span class="si" set:html={check} /><span>Q3 Review.key on the left, Notes on the right.</span></p>
+      </div>
+
+      <div class="v" data-v="blocked" style="--w:470px">
+        <p class="line1"><span class="si" set:html={cross} /><span>Present mode. Nothing ran.</span></p>
+      </div>
+    </div>
+
+    <div class="states" role="radiogroup" aria-label="Capsule state">
+      {states.map((s) => (
+        <button type="button" role="radio" data-state={s.id} data-word={s.word} data-w={s.w}
+          aria-checked={s.id === "listening" ? "true" : "false"} tabindex={s.id === "listening" ? 0 : -1}>{s.name}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="lower">
+    <div class="desk" data-desk>
+      <div class="bar">
+        <span class="bar-app"><b>Notes</b><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Window</span></span>
+        <span class="bar-right">
+          <button type="button" class="mbitem" data-mbglyph data-s="listening" aria-haspopup="menu" aria-expanded="false" aria-label="EnNunG menu" set:html={mbGlyph()} />
+          <svg class="sys" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.5a9 9 0 0 1 12.4 0M9.2 16a4 4 0 0 1 5.6 0"/><circle cx="12" cy="19.3" r="1" fill="currentColor"/></svg>
+          <svg class="sys" viewBox="0 0 28 14" width="26" height="13" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="23" height="12.5" rx="3.5" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.6" y="2.6" width="15" height="8.8" rx="2" fill="currentColor"/><path d="M26 5v4" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span class="clock">Mon 21 Dec 10:41</span>
+        </span>
+      </div>
+
+      <div class="menu" role="menu" aria-label="EnNunG" data-menu hidden>
+        <div class="mi hdr" role="none">EnNunG · Ready</div>
+        <div class="sep" role="separator"></div>
+        <button type="button" class="mi" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-modeitem>Mode<span class="r"><span data-modename>Balanced</span> ▸</span></button>
+        <button type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-wake>Listen for the wake phrase<span class="sw" aria-hidden="true"></span></button>
+        <div class="sep" role="separator"></div>
+        <button type="button" class="mi" role="menuitem" data-close>On screen…</button>
+        <button type="button" class="mi" role="menuitem" data-close>Open logs</button>
+        <div class="sep" role="separator"></div>
+        <button type="button" class="mi" role="menuitem" data-quit>Quit EnNunG<span class="r">⌘Q</span></button>
+      </div>
+      <div class="menu sub" role="menu" aria-label="Mode" data-sub hidden>
+        {modes.map(([id, name]) => (
+          <button type="button" class="mi" role="menuitemradio" data-mode={id} aria-checked={id === "balanced" ? "true" : "false"}><span class="tick" aria-hidden="true">✓</span>{name}</button>
+        ))}
+      </div>
+
+      <ul class="bstates" aria-label="Menu-bar glyph states">
+        {barStates.map(([s, name]) => (
+          <li><span class="chipbar"><span class="mbitem" data-s={s} set:html={mbGlyph()} /></span><span class="cap-t">{name}</span></li>
+        ))}
+      </ul>
+    </div>
+
+    <figure class="mark">
+      <span class="mark-g" set:html={glyph(160)} />
+      <figcaption>The mark is the capsule, with an N inside.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* Stage: a screen edge with the ember glow, the notch and the capsule growing from it. */
+  .stage{--maxw:640px;position:relative;margin-top:var(--s12);height:400px;border-radius:28px;overflow:hidden;background:var(--ink);border:1px solid var(--line)}
+  .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(58% 90% at 50% 0%,rgb(255 170 60 / .55),rgb(120 50 20 / .4) 42%,rgb(40 22 60 / .6) 70%,transparent 100%)}
+  .stage::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:center top;mask-image:radial-gradient(70% 100% at 50% 0%,rgb(0 0 0 / .7),transparent 85%);pointer-events:none}
+
+  .cap{position:absolute;z-index:2;top:0;left:50%;translate:-50% 0;width:min(var(--w),var(--maxw));height:var(--h,180px);background:var(--ink);border-radius:0 0 var(--cap-r) var(--cap-r);overflow:hidden;
+    box-shadow:0 18px 50px rgb(0 0 0 / .55),0 0 0 1px rgb(255 255 255 / .04);
+    transition:width var(--spring-time) var(--spring),height var(--spring-time) var(--spring),border-radius var(--spring-time) var(--spring)}
+  .cap[data-state="rest"]{border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest)}
+  .wings{position:absolute;z-index:2;top:0;left:0;right:0;height:var(--notch-h);display:flex;align-items:center;justify-content:space-between;padding:0 18px;transition:padding var(--spring-time) var(--spring)}
+  .cap[data-state="rest"] .wings{padding:0 14px}
+  .wing-g{display:flex;color:var(--ember);transition:opacity .2s}
+  .cap[data-state="blocked"] .wing-g{opacity:.45}
+  .word{font:500 12px/1 var(--font);color:var(--text-2);letter-spacing:.01em;white-space:nowrap}
+  .word.swap{animation:swap .32s var(--spring) both}
+  @keyframes swap{from{opacity:0;transform:translateY(-5px)}}
+
+  .v{position:absolute;top:0;left:50%;translate:-50% 0;width:min(var(--w),var(--maxw));padding:calc(var(--notch-h) + 14px) 32px 26px;opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+  .v.on{opacity:1;visibility:visible;transition:opacity .25s .06s}
+  .v[data-v="rest"]{height:var(--notch-h);padding:0}
+  .v p{margin:0}
+
+  .words{font:22px/1.45 var(--mono);text-align:center;letter-spacing:-.01em;color:var(--text)}
+  .words :global(.h){color:var(--text)}
+  .words :global(.now){background:var(--ember-soft);color:var(--ember-ink);border-radius:6px;padding:0 6px;margin:0 -2px;box-shadow:0 0 22px rgb(255 196 64 / .35)}
+  .words :global(.up){color:rgb(255 255 255 / .28)}
+  .words s{color:var(--text-3);text-decoration-thickness:1.5px;text-decoration-color:rgb(255 69 58 / .8)}
+  .words .arrow{color:var(--text-3);font-size:16px;padding:0 4px}
+  .words .fix{color:var(--ember)}
+  .words.dim{font-size:18px;color:var(--text-2)}
+  .wave{display:flex;gap:3px;align-items:center;justify-content:center;height:26px;margin-top:16px}
+  .wave i{width:3px;height:var(--bh,4px);border-radius:2px;background:var(--ember);transform-origin:center}
+  .wave.rest i{height:4px;opacity:.5}
+  .el.live .cap[data-state="listening"] .wave i{animation:talk .9s ease-in-out var(--d) infinite alternate}
+  @keyframes talk{from{transform:scaleY(.35)}}
+  .breath{display:flex;justify-content:center;margin-top:18px}
+  .breath i{width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 5px rgb(255 196 64 / .16),0 0 0 11px rgb(255 196 64 / .06)}
+  .el.live .cap[data-state="understanding"] .breath i{animation:breathe 1.6s ease-in-out infinite}
+  @keyframes breathe{50%{box-shadow:0 0 0 7px rgb(255 196 64 / .2),0 0 0 15px rgb(255 196 64 / .05)}}
+  .line1{display:flex;align-items:center;justify-content:center;gap:10px;font:500 15px/1.3 var(--font);color:var(--text);text-align:center}
+  .si{display:flex;flex:none}
+  .muted{color:var(--text-2)}
+  .steps-bar{display:flex;gap:4px;justify-content:center;margin-top:14px}
+  .steps-bar i{width:44px;height:3px;border-radius:2px;background:var(--line-2)}
+  .steps-bar i.on{background:var(--ember)}
+  .steps-bar i.half{background:linear-gradient(90deg,var(--ember) 45%,var(--line-2) 45%)}
+
+  /* The capsule grown into the approval panel. */
+  .pv{padding:calc(var(--notch-h) + 18px) 28px 24px;display:flex;flex-direction:column;gap:14px}
+  .q{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+  .q h3{margin:0;font:600 20px/1.25 var(--font-display);letter-spacing:-.012em;color:var(--text)}
+  .chip{font:500 11px/1 var(--font);color:var(--text-2);border:1px solid var(--line-2);border-radius:99px;padding:5px 9px;white-space:nowrap}
+  .chip .d{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ember);margin-right:6px;vertical-align:1px}
+  .stepr{display:grid;grid-template-columns:20px 18px 1fr auto;align-items:center;gap:8px;padding:4px 0}
+  .stepr .n{font:11px var(--mono);color:var(--text-3)}
+  .stepr code{font:500 13px var(--mono);color:var(--text)}
+  .stepr .lv{font:11px var(--mono);color:var(--l2)}
+  .preview{background:var(--ink-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:12px/1.6 var(--mono);color:var(--text-2);white-space:pre-wrap}
+  .preview b{color:var(--text);font-weight:400}
+  .actions{display:flex;justify-content:flex-end;gap:10px}
+  .btn{height:32px;padding:0 14px;border-radius:9px;font:500 13px/1 var(--font);display:inline-flex;align-items:center;gap:8px;color:var(--text);background:var(--ink-3)}
+  .btn kbd{font:11px var(--mono);color:var(--text-3)}
+  .btn.primary{background:var(--approve);color:white}
+  .btn.primary kbd{color:rgb(255 255 255 / .7)}
+  .timer{position:absolute;left:34px;right:34px;bottom:0;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+  .timer i{display:block;height:100%;width:62%;background:rgb(255 196 64 / .7)}
+
+  /* State control, docked at the bottom of the stage. */
+  .states{position:absolute;z-index:3;left:0;right:0;bottom:20px;margin:0 auto;width:max-content;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:3px;border-radius:12px;background:rgb(20 20 24 / .85);border:1px solid var(--line);backdrop-filter:blur(20px);max-width:calc(100% - 24px)}
+  .states button{display:inline-flex;align-items:center;height:30px;padding:0 13px;border:0;border-radius:9px;background:none;font:500 13px/1 var(--font);color:var(--text-2);cursor:pointer;transition:background .2s,color .2s}
+  .states button:hover{color:var(--text)}
+  .states button[aria-checked="true"]{background:var(--ink-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2),0 1px 0 rgb(0 0 0 / .5)}
+  .states button[aria-checked="true"]::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ember);margin-right:7px}
+  .states button:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
+
+  /* Menu bar, the glyph's states, and its menu. */
+  .lower{margin-top:var(--s6);display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:var(--s6)}
+  .desk{position:relative;min-height:330px;border-radius:28px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(80% 90% at 85% 0%,rgb(40 22 60 / .7),transparent 70%),var(--ink-1)}
+  .bar{position:relative;z-index:2;height:28px;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:0 10px 0 16px;background:rgb(20 20 24 / .9);border-bottom:1px solid var(--line);font:13px/1 var(--font);color:var(--text)}
+  .bar-app{display:flex;gap:18px;white-space:nowrap;overflow:hidden;color:var(--text)}
+  .bar-app b{font-weight:700}
+  .bar-right{display:flex;align-items:center;gap:12px;flex:none}
+  .sys{display:block;color:var(--text)}
+  .clock{font:500 12.5px/1 var(--mono);color:var(--text);white-space:nowrap}
+
+  .mbitem{--mbbg:rgb(20 20 24);height:22px;padding:0 6px;border:0;border-radius:5px;background:none;display:inline-flex;align-items:center;gap:3px;position:relative;color:var(--text)}
+  button.mbitem{cursor:pointer}
+  button.mbitem:hover,.mbitem[aria-expanded="true"]{background:rgb(255 255 255 / .18)}
+  .mbitem :global(.mbdot),.mbitem :global(.mbpause){display:none}
+  .mbitem :global(.mbdot){width:4px;height:4px;border-radius:50%;background:currentColor}
+  .mbitem :global(.mbpause){gap:1.5px}
+  .mbitem :global(.mbpause i){width:1.6px;height:7px;background:currentColor;border-radius:1px}
+  .mbitem[data-s="working"] :global(.mbdot){display:block}
+  .mbitem[data-s="waiting"] :global(.mbpause){display:flex}
+  .mbitem[data-s="listening"] :global(rect){fill:currentColor}
+  .mbitem[data-s="listening"] :global(path){stroke:var(--mbbg)}
+  .mbitem[data-s="blocked"] :global(svg){opacity:.35}
+  .mbitem[data-s="off"]::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:1.6px;background:currentColor;border-radius:1px;transform:translate(-50%,-50%) rotate(-32deg);box-shadow:0 0 0 1.2px var(--mbbg)}
+
+  .bstates{position:absolute;left:0;right:0;bottom:24px;list-style:none;margin:0;padding:0 var(--s6);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s4) var(--s5)}
+  .bstates li{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .chipbar{display:flex;align-items:center;justify-content:center;width:64px;height:28px;border-radius:7px;background:rgb(20 20 24);border:1px solid var(--line)}
+  .cap-t{font:11px/1 var(--mono);color:var(--text-3)}
+
+  .menu{position:absolute;z-index:5;top:32px;left:var(--mx,0px);width:250px;padding:5px;border-radius:10px;background:rgb(34 34 38 / .92);backdrop-filter:blur(30px);border:1px solid var(--line-2);box-shadow:0 16px 40px rgb(0 0 0 / .6);font:13px/1 var(--font)}
+  .menu[hidden]{display:none}
+  .menu.sub{width:140px;top:var(--sy,60px)}
+  .mi{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:24px;padding:0 10px 0 24px;border:0;border-radius:5px;background:none;font:inherit;color:var(--text);text-align:left;cursor:default}
+  .mi.hdr{color:var(--text-3);font-size:12px}
+  button.mi:hover,button.mi:focus-visible,.mi[aria-expanded="true"]{background:rgb(255 255 255 / .12);outline:none}
+  .mi .r{margin-left:auto;color:var(--text-3);font-size:12px}
+  .tick{position:absolute;left:8px;color:var(--ember);font-size:11px;visibility:hidden}
+  .mi[aria-checked="true"] .tick{visibility:visible}
+  .sep{height:1px;background:var(--line-2);margin:5px 10px}
+  .sw{margin-left:auto;width:26px;height:15px;border-radius:8px;background:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-2);position:relative;transition:background .2s}
+  .sw::after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--text-2);transition:left .2s,background .2s}
+  .mi[aria-checked="true"] .sw{background:var(--ember);box-shadow:none}
+  .mi[aria-checked="true"] .sw::after{left:13px;background:var(--ember-ink)}
+
+  .mark{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s8);min-height:330px;padding:var(--s8);border-radius:28px;border:1px solid var(--line);background:radial-gradient(60% 55% at 50% 45%,rgb(255 170 60 / .14),rgb(40 22 60 / .25) 60%,transparent),var(--ink)}
+  .mark-g{display:flex;color:var(--ember);filter:drop-shadow(0 0 28px rgb(255 170 60 / .45))}
+  .mark figcaption{font-size:15px;color:var(--text-2);text-align:center}
+
+  .el.frozen :global(*){transition:none!important}
+  @media (prefers-reduced-motion:reduce){
+    .cap,.wings,.v,.v.on{transition:none}
+    .word.swap{animation:none}
+  }
+  @media (max-width:900px){ .lower{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:760px){
+    .stage{height:440px;border-radius:20px}
+    .words{font-size:17px}
+    .words.dim{font-size:15px}
+    .v{padding-left:20px;padding-right:20px}
+    .pv{padding:calc(var(--notch-h) + 14px) 18px 20px}
+    .q{flex-direction:column;gap:8px}
+    .q h3{font-size:17px}
+    .bar-app span{display:none}
+    .desk{min-height:380px}
+  }
+</style>
+
+<script>
+  import { initElements } from "../scripts/elements";
+  initElements();
+</script>

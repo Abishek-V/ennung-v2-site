@@ -51,7 +51,7 @@ export function initSafety(): void {
     root!.querySelectorAll<HTMLElement>("[data-cmd]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.cmd === cmd.id)));
 
     const o = decide(cmd.level, mode, cmd.terminal);
-    const view = o === "run" ? "run" : o === "block" ? "blocked" : `ask-${cmd.id}`;
+    const view = o === "run" ? `run-${cmd.id}` : o === "block" ? "blocked" : `ask-${cmd.id}`;
     let shown: HTMLElement | null = null;
     panel.querySelectorAll<HTMLElement>("[data-view]").forEach((v) => {
       v.hidden = v.dataset.view !== view;

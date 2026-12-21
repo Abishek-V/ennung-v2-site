@@ -17,9 +17,9 @@ const sym = [
 ];
 const icon = (l: number, size = 14) => `<svg style="color:var(--l${l})" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sym[l]}</svg>`;
 const cmds = [
-  { id: "mail", say: "Draft a mail to Sharon", level: 1, q: "Draft this mail?", step: "mail.compose", preview: "To: Sharon\nSubject: Friday\n\nHi Sharon, are we still on for lunch?" },
-  { id: "move", say: "Move the screenshots on my desktop to Pictures", level: 2, q: "Move 12 files?", step: "finder.move", preview: "~/Desktop/Screenshot*.png  (12)\n→ ~/Pictures\nundo file saved" },
-  { id: "rm", say: "Run rm -rf build in the sandbox", level: 4, terminal: true, q: "Run this command?", step: "terminal.run", preview: "$ rm -rf build\n~/EnNunG-Sandbox" },
+  { id: "reply", say: "reply to priya and say thursday works", level: 1, q: "Draft this reply?", step: "gmail.reply", preview: "To: Priya\nRe: Thursday\n\nThursday works for me.\nSaved as a draft. Nothing is sent.", done: "Reply drafted in Gmail. Nothing was sent." },
+  { id: "tidy", say: "tidy my desktop by file type", level: 2, q: "Sort 14 files into 4 folders?", step: "finder.tidy", preview: "Screenshots 8 · PDFs 3 · Images 2 · Other 1\nUndo file saved", note: "14 files. More than 20 would raise it to 3.", done: "Sorted 14 files into 4 folders. Undo is in the menu." },
+  { id: "rm", say: "delete node_modules with rm -rf", level: 4, terminal: true, q: "Run this command?", step: "terminal.run", preview: "$ rm -rf node_modules\n~/EnNunG-Sandbox", done: "" },
 ];
 const mark = '<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>';
 const names = ["Look", "Create", "Edit", "Outward", "Critical"];
@@ -53,16 +53,18 @@ const names = ["Look", "Create", "Edit", "Outward", "Critical"];
       <div class="cmds" role="radiogroup" aria-label="Try a command">
         {cmds.map((c, i) => (
           <button type="button" role="radio" class="cmd" data-cmd={c.id} aria-checked={i === 0 ? "true" : "false"}>
-            <span set:html={icon(c.level)} /> “{c.say}”
+            <span set:html={icon(c.level)} /> “{c.say}”{c.note && <small>{c.note}</small>}
           </button>
         ))}
       </div>
       <div class="stage">
         <div class="notch-strip"><div class="notch"></div></div>
         <div class="panel" data-panel aria-live="polite">
-          <div class="pv" data-view="run">
-            <div class="pill-row"><span class="gl" set:html={mark} /><span class="ok">✓ Runs on its own</span></div>
-          </div>
+          {cmds.filter((c) => c.done).map((c) => (
+            <div class="pv" data-view={`run-${c.id}`} hidden>
+              <div class="pill-row"><span class="gl" set:html={mark} /><span class="ok">✓ {c.done}</span></div>
+            </div>
+          ))}
           <div class="pv" data-view="blocked" hidden>
             <div class="pill-row"><span class="gl" set:html={mark} /><span class="no">✕ Blocked in Present mode</span></div>
           </div>
@@ -78,7 +80,7 @@ const names = ["Look", "Create", "Edit", "Outward", "Critical"];
                   ? <button type="button" class="b-approve hold" data-hold tabindex="-1"><svg class="ring" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" /><circle class="fill" cx="10" cy="10" r="8" pathLength="1" /></svg>Approve · hold <kbd>⏎</kbd></button>
                   : <button type="button" class="b-approve" tabindex="-1">Approve <kbd>⏎</kbd></button>}
               </div>
-              {c.level === 4 && <p class="never">Never by voice.</p>}
+              {c.level === 4 && <p class="never">Voice can't approve this.</p>}
             </div>
           ))}
         </div>
@@ -119,7 +121,9 @@ const names = ["Look", "Create", "Edit", "Outward", "Critical"];
 
   .cmds{display:flex;flex-direction:column;gap:6px}
   .cmd{display:flex;align-items:center;gap:var(--s2);text-align:left;font:500 14px/1.3 var(--font);color:var(--text-2);background:var(--ink-1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+  .cmd{flex-wrap:wrap}
   .cmd span{display:flex}
+  .cmd small{flex-basis:100%;padding-left:22px;font-size:12px;color:var(--text-3)}
   .cmd[aria-checked="true"]{color:var(--text);border-color:var(--line-2);background:var(--ink-2)}
   .cmd:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 
@@ -128,10 +132,11 @@ const names = ["Look", "Create", "Edit", "Outward", "Critical"];
   .notch-strip{position:relative;height:28px;background:var(--ink);z-index:2;display:flex;justify-content:center}
   .notch{width:var(--notch-w);height:var(--notch-h);background:var(--ink);border-radius:0 0 12px 12px}
   .panel{position:relative;z-index:3;margin:-2px auto 0;width:min(380px,calc(100% - 32px));background:var(--ink);border-radius:0 0 var(--cap-r) var(--cap-r);overflow:hidden;height:var(--h,52px);box-shadow:0 20px 50px rgb(0 0 0 / .5);transition:height var(--spring-time) var(--spring),width var(--spring-time) var(--spring)}
-  .panel.small{width:300px;border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest)}
+  .panel.small{width:min(380px,calc(100% - 32px));border-radius:0 0 var(--cap-r-rest) var(--cap-r-rest)}
   .pv{padding:14px 18px 18px}
   .pv[hidden]{display:none}
-  .pill-row{display:flex;align-items:center;gap:var(--s3);font:500 15px var(--mono);justify-content:center;padding-top:6px}
+  .pill-row{display:flex;align-items:center;gap:var(--s3);font:500 14px/1.35 var(--font);justify-content:center;padding-top:6px;text-align:left}
+  .pill-row .gl{flex:none}
   .gl{color:var(--ember);display:flex}
   .ok{color:var(--l1)}
   .no{color:var(--text-2)}

@@ -1,12 +1,14 @@
 ---
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const chapters = [
-  { t: 0, title: "Hears “make my drip”", sub: "opens MakeMyTrip" },
-  { t: 8, title: "Writes a whole email", sub: "saved as a draft" },
-  { t: 16, title: "Terminal asks first", sub: "every mode" },
+  { t: 0, title: "Lays out your windows", sub: "Keynote left, Notes right" },
+  { t: 8, title: "Writes the reply", sub: "drafted, never sent" },
+  { t: 16, title: "Tidies the Desktop", sub: "asks first, can be undone" },
   { t: 23, title: "rm -rf needs a hold", sub: "voice can’t approve" },
   { t: 32, title: "Wi-Fi off, still works", sub: "0 bytes sent" },
 ];
+const words = (said: string, heard: number) =>
+  said.split(" ").map((w, i) => `<span class="w${i < heard ? " on" : i === heard ? " hl" : ""}">${w}</span>`).join(" ");
 const total = 40;
 const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="10.6" rx="5.3"/><path d="M7.4 8.4V3.6l5.2 4.8V3.6"/></svg>`;
 ---
@@ -26,71 +28,77 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
           <span class="mb-right"><span class="mb-glyph" set:html={glyph} /><span class="mb-wifi"><i></i></span><span>9:41</span></span>
         </div>
 
-        <!-- 1: words heard, browser opens -->
+        <!-- 1: window layout -->
         <div class="scene" data-i="0">
           <div class="cap">
             <span class="cap-g" set:html={glyph} />
-            <span class="words"><span class="w on">open</span> <span class="w on">make</span> <span class="w on">my</span> <span class="w hl">drip</span></span>
-            <span class="cap-s">Heard</span>
-            <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="words" set:html={words("put the q3 deck on the left and my notes on the right", 99)} />
+            <span class="cap-s">Done</span>
           </div>
-          <div class="win browser">
-            <div class="bar"><b></b><b></b><b></b><span class="url">makemytrip.com</span></div>
-            <div class="page"><div class="hero-b"></div><div class="rows"><i></i><i></i><i></i></div></div>
+          <div class="win key">
+            <div class="bar"><b></b><b></b><b></b><span class="url">Q3 Review.key</span></div>
+            <div class="slide"><p class="sl-t">Q3 Review</p><div class="sl-bars"><i style="--h:40%"></i><i style="--h:58%"></i><i style="--h:72%"></i><i style="--h:94%"></i></div></div>
           </div>
-          <div class="toast">✓ Opened MakeMyTrip in Firefox</div>
+          <div class="win notes">
+            <div class="bar"><b></b><b></b><b></b><span class="url">Notes</span></div>
+            <div class="nl"><p class="on">Q3 talking points</p><p>Grocery list</p><p>Offsite ideas</p><p>Reading</p></div>
+          </div>
+          <div class="toast">✓ Q3 Review.key on the left, Notes on the right.</div>
         </div>
 
-        <!-- 2: email draft -->
+        <!-- 2: Gmail reply draft -->
         <div class="scene" data-i="1">
           <div class="cap">
             <span class="cap-g" set:html={glyph} />
-            <span class="words"><span class="w on">email</span> <span class="w on">Priya</span> <span class="w on">the</span> <span class="w on">Q3</span> <span class="w hl">summary</span> <span class="w">and</span> <span class="w">thank</span> <span class="w">her</span></span>
+            <span class="words" set:html={words("reply to priya and say thursday at four works for me", 99)} />
             <span class="cap-s">Acting</span>
           </div>
           <div class="win mail">
-            <div class="bar"><b></b><b></b><b></b><span class="url">New Message</span></div>
+            <div class="bar"><b></b><b></b><b></b><span class="url">mail.google.com</span></div>
             <div class="mail-body">
               <p><span>To</span> Priya Raman</p>
-              <p><span>Subject</span> Q3 summary</p>
-              <div class="typed"><i style="--w:92%"></i><i style="--w:84%"></i><i style="--w:70%"></i><i style="--w:40%"></i></div>
+              <p><span>Subject</span> Re: Q3 review, next week?</p>
+              <div class="typed"><span>Hi Priya,</span><span>Thursday at four works for me.</span><span>See you then.</span></div>
             </div>
           </div>
-          <div class="toast">✓ Saved as a draft · not sent</div>
+          <div class="toast">✓ Reply drafted in Gmail. Nothing was sent.</div>
         </div>
 
-        <!-- 3: terminal asks -->
+        <!-- 3: Desktop tidy asks -->
         <div class="scene" data-i="2">
           <div class="panel">
-            <p class="q"><span class="lv l3">▲</span> Run git status in Terminal?</p>
-            <div class="pv">cd ~/EnNunG-Sandbox &amp;&amp; git status</div>
+            <p class="q"><span class="lv l2">▲</span> Sort 14 files into 4 folders?</p>
+            <p class="step mono"><span class="dot l2"></span>finder.tidy <span class="dim">·</span> <span class="l2">Edit</span><span class="dec">asks</span></p>
+            <div class="pv"><span>Screenshots 8 · PDFs 3 · Images 2 · Other 1</span><span class="dim">Undo file saved</span></div>
             <div class="btns"><span class="b-c">Cancel esc</span><span class="b-a">Approve ⏎</span></div>
           </div>
-          <div class="win term"><p><em>sandbox</em> % <span class="caret"></span></p></div>
+          <div class="desk" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i class={i < 8 ? "shot" : i < 11 ? "pdf" : i < 13 ? "img" : ""}></i>)}</div>
         </div>
 
         <!-- 4: rm -rf hold -->
         <div class="scene" data-i="3">
           <div class="panel">
-            <p class="q"><span class="lv l4">▲</span> Run rm -rf build in Terminal?</p>
-            <div class="pv">cd ~/EnNunG-Sandbox &amp;&amp; rm -rf build</div>
+            <p class="q"><span class="lv l4">▲</span> Run rm -rf node_modules in Terminal?</p>
+            <p class="step mono"><span class="dot l4"></span>terminal.run <span class="dim">·</span> <span class="l4">Critical</span><span class="dec l4">hold ⏎</span></p>
+            <div class="pv">cd ~/EnNunG-Sandbox &amp;&amp; rm -rf node_modules</div>
             <div class="btns"><span class="b-c">Cancel esc</span><span class="b-a"><span class="ring"></span>Approve · hold ⏎</span></div>
-            <p class="note">Voice can’t approve level 4.</p>
+            <p class="note">Voice can’t approve this. Hold ⏎ for a second.</p>
           </div>
-          <div class="win term"><p><em>sandbox</em> % <span class="caret"></span></p></div>
+          <div class="win term"><p><em>EnNunG-Sandbox</em> % <span class="caret"></span></p></div>
         </div>
 
-        <!-- 5: wi-fi off -->
+        <!-- 5: Wi-Fi off -->
         <div class="scene" data-i="4">
           <div class="cap">
             <span class="cap-g" set:html={glyph} />
-            <span class="words"><span class="w on">✓</span> <span class="w on">Note</span> <span class="w on">created</span></span>
+            <span class="words" set:html={words("new note called offline test", 99)} />
             <span class="cap-s">Done</span>
           </div>
           <div class="off">
-            <p class="off-k">Wi-Fi</p><p class="off-v">Off</p>
+            <p class="off-k">Wi-Fi</p><p class="off-v"><span class="mb-wifi"><i></i></span>Off</p>
             <p class="off-k">Sent</p><p class="off-v mono">0 bytes</p>
           </div>
+          <div class="toast">✓ Note created</div>
         </div>
       </div>
 
@@ -148,11 +156,11 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .v-frame[data-scene="3"] .scene[data-i="3"],.v-frame[data-scene="4"] .scene[data-i="4"]{opacity:1;visibility:visible;transition:opacity .35s ease}
 
   /* capsule out of the notch */
-  .cap{position:absolute;top:0;left:50%;translate:-50% 0;z-index:4;min-width:46%;max-width:78%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;padding:34px 22px 16px;background:#000;border-radius:0 0 var(--cap-r) var(--cap-r);box-shadow:0 18px 60px -10px rgb(255 170 60 / 0.35)}
+  .cap{position:absolute;top:0;left:50%;translate:-50% 0;z-index:4;width:min(76%,660px);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;padding:34px 22px 16px;background:#000;border-radius:0 0 var(--cap-r) var(--cap-r);box-shadow:0 18px 60px -10px rgb(255 170 60 / 0.35)}
   .cap-g{color:var(--ember);display:flex}
-  .words{font:500 clamp(13px,1.5vw,19px)/1.35 var(--mono);color:var(--text-4);letter-spacing:-.01em}
-  .w.on{color:var(--text)}
-  .w.hl{background:var(--ember-soft);color:var(--ember-ink);border-radius:6px;padding:0 5px}
+  .words{font:500 clamp(12px,1.35vw,17px)/1.4 var(--mono);text-wrap:balance;color:var(--text-4);letter-spacing:-.01em}
+  .words :global(.w.on){color:var(--text)}
+  .words :global(.w.hl){background:var(--ember-soft);color:var(--ember-ink);border-radius:6px;padding:0 5px}
   .cap-s{font-size:12px;color:rgb(255 255 255 / 0.6)}
   .wave{grid-column:2;display:flex;gap:3px;align-items:center;height:16px}
   .wave i{width:3px;border-radius:3px;background:var(--ember);height:40%}
@@ -161,7 +169,7 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .wave i:nth-child(2n){animation-delay:-.3s}.wave i:nth-child(3n){animation-delay:-.55s}.wave i:nth-child(4n+1){animation-delay:-.7s}
   @keyframes wv{from{height:25%}to{height:100%}}
 
-  .panel{position:absolute;top:0;left:50%;translate:-50% 0;z-index:4;width:min(52%,460px);padding:40px 22px 18px;background:#000;border-radius:0 0 var(--cap-r) var(--cap-r);box-shadow:0 24px 80px -10px rgb(255 170 60 / 0.35)}
+  .panel{position:absolute;top:0;left:50%;translate:-50% 0;z-index:4;width:min(66%,540px);padding:40px 22px 18px;background:#000;border-radius:0 0 var(--cap-r) var(--cap-r);box-shadow:0 24px 80px -10px rgb(255 170 60 / 0.35)}
   .q{margin:0 0 12px;font:600 clamp(12px,1.3vw,16px)/1.3 var(--font)}
   .lv{font-size:.8em;margin-right:4px}.l3{color:var(--l3)}.l4{color:var(--l4)}
   .pv{font:clamp(10px,1vw,13px)/1.4 var(--mono);color:var(--text);background:var(--ink-2);border-radius:10px;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -178,24 +186,45 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   .bar{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-bottom:1px solid var(--line);font-size:11px;color:var(--text-2)}
   .bar b{width:9px;height:9px;border-radius:50%;background:var(--ink-3)}
   .url{margin:0 auto;padding:2px 14px;border-radius:6px;background:var(--ink-3);font-family:var(--mono)}
-  .browser{left:auto;right:7%;width:56%;height:52%;bottom:12%}
-  .page{padding:12px}
-  .hero-b{height:56px;border-radius:8px;background:linear-gradient(90deg,rgb(10 132 255 / .55),rgb(255 69 58 / .35))}
-  .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .rows i{height:44px;border-radius:6px;background:var(--ink-3)}
-  .mail{left:auto;right:9%;width:52%;height:50%}
-  .mail-body{padding:12px 14px;font-size:12px}
+  .key{left:3%;right:auto;top:30%;bottom:20%;width:46%;height:auto}
+  .notes{left:auto;right:3%;top:30%;bottom:20%;width:46%;height:auto}
+  .slide{position:absolute;inset:28px 0 0;display:flex;flex-direction:column;justify-content:space-between;padding:6% 8%;background:linear-gradient(160deg,rgb(34 34 38),rgb(14 14 18))}
+  .sl-t{margin:0;font:700 clamp(14px,1.8vw,24px)/1.1 var(--font-display);letter-spacing:-.02em;color:var(--text)}
+  .sl-bars{display:flex;align-items:flex-end;gap:8%;height:52%}
+  .sl-bars i{flex:1;height:var(--h);border-radius:4px 4px 0 0;background:var(--text-4)}
+  .sl-bars i:last-child{background:var(--ember)}
+  .nl{padding:8px;font-size:clamp(10px,1vw,13px)}
+  .nl p{margin:0;padding:7px 10px;border-radius:7px;color:var(--text-2)}
+  .nl p.on{background:var(--ember-soft);color:var(--ember-ink);font-weight:600}
+  .mail{left:50%;right:auto;translate:-50% 0;top:34%;bottom:20%;width:60%;height:auto}
+  .mail-body{padding:12px 14px;font-size:clamp(10px,1vw,13px)}
   .mail-body p{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-  .mail-body span{color:var(--text-3);margin-right:6px}
-  .typed i{display:block;height:6px;border-radius:3px;background:var(--text-4);margin:9px 0;width:0}
-  .v-frame[data-scene="1"] .typed i{width:var(--w);transition:width 1.2s ease-out}
-  .typed i:nth-child(2){transition-delay:.4s!important}.typed i:nth-child(3){transition-delay:.8s!important}.typed i:nth-child(4){transition-delay:1.2s!important}
+  .mail-body p span{color:var(--text-3);margin-right:6px}
+  .typed{display:flex;flex-direction:column;gap:4px;margin-top:10px;color:var(--text)}
+  .typed span{display:block;overflow:hidden;white-space:nowrap;clip-path:inset(0 100% 0 0)}
+  .v-frame[data-scene="1"] .typed span{clip-path:inset(0 0 0 0);transition:clip-path .9s steps(24,end)}
+  .typed span:nth-child(2){transition-delay:.9s!important}.typed span:nth-child(3){transition-delay:1.8s!important}
+  .step{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:7px 10px;border-radius:9px;background:var(--ink-2);font-size:clamp(10px,1vw,12px);color:var(--text)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .step .dec{margin-left:auto;color:var(--l3)}
+  .step .dec.l4{color:var(--l4)}
+  .l2{color:var(--l2)}
+  .dim{color:var(--text-3)}
+  .pv span{display:block}
+  .desk{position:absolute;right:6%;bottom:18%;display:grid;grid-template-columns:repeat(7,auto);gap:10px}
+  .desk i{width:clamp(16px,2.2vw,28px);aspect-ratio:4/5;border-radius:4px;background:var(--ink-3);border:1px solid var(--line-2)}
+  .desk i.shot{background:rgb(34 34 38)}
+  .desk i.pdf{border-color:rgb(255 69 58 / .5)}
+  .desk i.img{border-color:rgb(10 132 255 / .5)}
   .term{padding:14px;font:13px var(--mono)}
   .term p{margin:0}.term em{font-style:normal;color:var(--l1)}
   .caret{display:inline-block;width:7px;height:14px;background:var(--text);vertical-align:-2px}
-  .toast{position:absolute;left:8%;bottom:30%;padding:8px 14px;border-radius:999px;background:#000;border:1px solid var(--line-2);font:12px var(--mono);color:var(--text)}
-  .off{position:absolute;left:50%;top:52%;translate:-50% -50%;display:grid;grid-template-columns:auto auto;gap:4px 28px;padding:22px 28px;border-radius:16px;background:rgb(0 0 0 / .6);border:1px solid var(--line)}
-  .off p{margin:0}.off-k{color:var(--text-3);font-size:14px}.off-v{font:600 clamp(16px,2vw,26px)/1.2 var(--font-display);color:var(--text)}
+  .toast{position:absolute;left:50%;translate:-50% 0;bottom:10%;z-index:4;white-space:nowrap;padding:8px 14px;border-radius:999px;background:#000;border:1px solid var(--line-2);font:12px var(--mono);color:var(--text)}
+  .off{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;grid-template-columns:auto auto;gap:4px 28px;padding:22px 28px;border-radius:16px;background:rgb(0 0 0 / .6);border:1px solid var(--line)}
+  .off p{margin:0}
+  .off .mb-wifi{display:inline-block;width:20px;height:14px;margin-right:12px;vertical-align:1px}
+  .off .mb-wifi i{width:26px;left:-5px;top:5px;height:2px}
+  .scene .term{left:50%;translate:-50% 0;top:auto;bottom:12%;width:58%;height:22%}.off-k{color:var(--text-3);font-size:14px}.off-v{font:600 clamp(16px,2vw,26px)/1.2 var(--font-display);color:var(--text)}
   .off-v.mono{font-family:var(--mono);color:var(--ember)}
 
   .v-hud{position:absolute;left:22px;right:22px;bottom:16px;z-index:5}
@@ -225,9 +254,11 @@ const glyph = `<svg viewBox="0 0 20 12" width="22" height="13" fill="none" strok
   @media (max-width:960px){.v-grid{grid-template-columns:1fr}}
   @media (max-width:560px){
     .v-frame{aspect-ratio:4/5}
-    .cap,.panel{min-width:0;width:88%;max-width:none}
-    .win,.browser,.mail{left:6%;right:6%;width:auto;bottom:18%}
-    .toast{bottom:auto;top:56%}
+    .cap,.panel{width:92%}
+    .win,.mail{left:6%;right:6%;width:auto;translate:none;bottom:18%}
+    .key{top:30%;bottom:52%}.notes{top:52%;bottom:18%}
+    .toast{bottom:10%;white-space:normal;text-align:center;max-width:88%}
   }
   @media (prefers-reduced-motion:reduce){.scene{transition:none}}
+  .video[data-frozen] .scene,.video[data-frozen] li,.video[data-frozen] .typed span{transition:none!important}
 </style>
